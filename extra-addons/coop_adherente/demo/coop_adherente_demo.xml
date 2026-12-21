@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Adhérentes de démonstration (région d'Essaouira) -->
+        <record id="adherente_1" model="coop.adherente">
+            <field name="name">Fatima AIT BRAHIM</field>
+            <field name="cin">EE451201</field>
+            <field name="douar">Tidzi</field>
+            <field name="phone">0661-112233</field>
+            <field name="date_adhesion">2024-03-15</field>
+            <field name="cotisation_payee">True</field>
+        </record>
+        <record id="adherente_2" model="coop.adherente">
+            <field name="name">Khadija OUHMANE</field>
+            <field name="cin">EE489312</field>
+            <field name="douar">Smimou</field>
+            <field name="phone">0662-223344</field>
+            <field name="date_adhesion">2024-04-02</field>
+            <field name="cotisation_payee">True</field>
+        </record>
+        <record id="adherente_3" model="coop.adherente">
+            <field name="name">Amina IDRISSI</field>
+            <field name="cin">EE512098</field>
+            <field name="douar">Tamanar</field>
+            <field name="phone">0663-334455</field>
+            <field name="date_adhesion">2024-05-10</field>
+            <field name="cotisation_payee">True</field>
+        </record>
+        <record id="adherente_4" model="coop.adherente">
+            <field name="name">Zahra BENALI</field>
+            <field name="cin">EE534901</field>
+            <field name="douar">Ida Ougourd</field>
+            <field name="phone">0664-445566</field>
+            <field name="date_adhesion">2025-01-20</field>
+            <field name="cotisation_payee">True</field>
+        </record>
+        <record id="adherente_5" model="coop.adherente">
+            <field name="name">Mina EL MANSOURI</field>
+            <field name="cin">EE590112</field>
+            <field name="douar">Sidi Kaouki</field>
+            <field name="phone">0665-556677</field>
+            <field name="date_adhesion">2026-02-01</field>
+            <field name="cotisation_payee">False</field>
+        </record>
+
+        <!-- Livraisons de démonstration sur plusieurs mois -->
+        <record id="livraison_demo_1" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_1"/>
+            <field name="date">2026-10-12</field>
+            <field name="qualite">A</field>
+            <field name="poids">85.5</field>
+            <field name="state">paid</field>
+            <field name="date_paiement">2026-10-31</field>
+        </record>
+        <record id="livraison_demo_2" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_2"/>
+            <field name="date">2026-10-18</field>
+            <field name="qualite">B</field>
+            <field name="poids">110.0</field>
+            <field name="state">paid</field>
+            <field name="date_paiement">2026-10-31</field>
+        </record>
+        <record id="livraison_demo_3" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_1"/>
+            <field name="date">2026-11-05</field>
+            <field name="qualite">A</field>
+            <field name="poids">120.0</field>
+            <field name="state">validated</field>
+        </record>
+        <record id="livraison_demo_4" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_3"/>
+            <field name="date">2026-11-14</field>
+            <field name="qualite">A</field>
+            <field name="poids">95.0</field>
+            <field name="state">validated</field>
+        </record>
+        <record id="livraison_demo_5" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_4"/>
+            <field name="date">2026-12-03</field>
+            <field name="qualite">C</field>
+            <field name="poids">64.0</field>
+            <field name="state">draft</field>
+        </record>
+        <record id="livraison_demo_6" model="coop.livraison">
+            <field name="adherente_id" ref="adherente_2"/>
+            <field name="date">2026-12-10</field>
+            <field name="qualite">A</field>
+            <field name="poids">102.5</field>
+            <field name="state">validated</field>
+        </record>
+    </data>
+</odoo>

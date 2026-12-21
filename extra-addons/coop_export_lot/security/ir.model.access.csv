@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_coop_analyse_internal,coop.analyse internal read,model_coop_analyse,base.group_user,1,0,0,0
+access_coop_analyse_qualite_user,coop.analyse qualite user,model_coop_analyse,group_coop_qualite_user,1,1,1,0
+access_coop_analyse_qualite_manager,coop.analyse qualite manager,model_coop_analyse,group_coop_qualite_manager,1,1,1,1

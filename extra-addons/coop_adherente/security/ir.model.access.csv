@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_coop_adherente_internal,coop.adherente internal read,model_coop_adherente,base.group_user,1,0,0,0
+access_coop_adherente_user,coop.adherente collecte user,model_coop_adherente,group_coop_collecte_user,1,1,1,0
+access_coop_adherente_manager,coop.adherente collecte manager,model_coop_adherente,group_coop_collecte_manager,1,1,1,1
+access_coop_adherente_portal,coop.adherente portal,model_coop_adherente,base.group_portal,1,0,0,0
+access_coop_livraison_internal,coop.livraison internal read,model_coop_livraison,base.group_user,1,0,0,0
+access_coop_livraison_user,coop.livraison collecte user,model_coop_livraison,group_coop_collecte_user,1,1,1,0
+access_coop_livraison_manager,coop.livraison collecte manager,model_coop_livraison,group_coop_collecte_manager,1,1,1,1
+access_coop_livraison_portal,coop.livraison portal,model_coop_livraison,base.group_portal,1,0,0,0
+access_coop_bareme_internal,coop.bareme internal read,model_coop_bareme,base.group_user,1,0,0,0
+access_coop_bareme_user,coop.bareme collecte user,model_coop_bareme,group_coop_collecte_user,1,0,0,0
+access_coop_bareme_manager,coop.bareme collecte manager,model_coop_bareme,group_coop_collecte_manager,1,1,1,1

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_coop_argane" model="ir.module.category">
+        <field name="name">Coopérative Argane</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="group_coop_collecte_user" model="res.groups">
+        <field name="name">Collecte / Utilisateur</field>
+        <field name="category_id" ref="module_category_coop_argane"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_coop_collecte_manager" model="res.groups">
+        <field name="name">Collecte / Responsable</field>
+        <field name="category_id" ref="module_category_coop_argane"/>
+        <field name="implied_ids" eval="[(4, ref('group_coop_collecte_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Règles d'enregistrement Portail : l'adhérente ne voit que sa fiche et ses livraisons -->
+    <record id="rule_coop_adherente_portal" model="ir.rule">
+        <field name="name">Adhérente portail : sa propre fiche</field>
+        <field name="model_id" ref="model_coop_adherente"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_coop_livraison_portal" model="ir.rule">
+        <field name="name">Livraison portail : ses propres livraisons</field>
+        <field name="model_id" ref="model_coop_livraison"/>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="domain_force">[('adherente_id.user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Règle utilisateurs internes : accès complet selon droits CSV -->
+    <record id="rule_coop_adherente_internal" model="ir.rule">
+        <field name="name">Adhérente interne : toutes les fiches</field>
+        <field name="model_id" ref="model_coop_adherente"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_coop_livraison_internal" model="ir.rule">
+        <field name="name">Livraison interne : toutes les livraisons</field>
+        <field name="model_id" ref="model_coop_livraison"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

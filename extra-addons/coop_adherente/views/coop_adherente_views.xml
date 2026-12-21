@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_coop_adherente_list" model="ir.ui.view">
+        <field name="name">coop.adherente.list</field>
+        <field name="model">coop.adherente</field>
+        <field name="arch" type="xml">
+            <list string="Adhérentes">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cin"/>
+                <field name="douar"/>
+                <field name="phone"/>
+                <field name="cotisation_payee" widget="boolean_toggle"/>
+                <field name="livraison_count"/>
+                <field name="total_poids" sum="Total (kg)"/>
+                <field name="total_a_payer" sum="Total à payer"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_coop_adherente_form" model="ir.ui.view">
+        <field name="name">coop.adherente.form</field>
+        <field name="model">coop.adherente</field>
+        <field name="arch" type="xml">
+            <form string="Adhérente">
+                <header>
+                    <button name="action_payer_livraisons_mois"
+                            string="Payer les livraisons du mois"
+                            type="object"
+                            class="btn-primary"
+                            groups="coop_adherente.group_coop_collecte_manager"
+                            invisible="total_a_payer &lt;= 0"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="code" class="me-2" readonly="1"/>
+                            <field name="name" placeholder="Nom complet de l'adhérente"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identité">
+                            <field name="cin"/>
+                            <field name="douar"/>
+                            <field name="phone"/>
+                            <field name="date_adhesion"/>
+                            <field name="cotisation_payee"/>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Synthèse collecte">
+                            <field name="livraison_count"/>
+                            <field name="total_poids"/>
+                            <field name="total_a_payer"/>
+                            <field name="total_paye"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Livraisons" name="livraisons">
+                            <field name="livraison_ids" context="{'default_adherente_id': id}">
+                                <list decoration-info="state == 'draft'"
+                                      decoration-warning="state == 'validated'"
+                                      decoration-success="state == 'paid'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="qualite"/>
+                                    <field name="poids" sum="Total kg"/>
+                                    <field name="prix_kg"/>
+                                    <field name="montant" sum="Total MAD"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-warning="state == 'validated'"
+                                           decoration-success="state == 'paid'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_coop_adherente_search" model="ir.ui.view">
+        <field name="name">coop.adherente.search</field>
+        <field name="model">coop.adherente</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une adhérente">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="cin"/>
+                <field name="douar"/>
+                <filter name="cotisation_ok" string="Cotisation payée" domain="[('cotisation_payee', '=', True)]"/>
+                <filter name="cotisation_ko" string="Cotisation impayée" domain="[('cotisation_payee', '=', False)]"/>
+                <separator/>
+                <filter name="a_payer" string="Avec montant dû" domain="[('total_a_payer', '&gt;', 0)]"/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_douar" string="Douar" context="{'group_by': 'douar'}"/>
+                    <filter name="group_cotisation" string="Cotisation" context="{'group_by': 'cotisation_payee'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_coop_adherente" model="ir.actions.act_window">
+        <field name="name">Adhérentes</field>
+        <field name="res_model">coop.adherente</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

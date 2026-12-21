@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="coop_menu_root"
+              name="Collecte Argane"
+              sequence="25"
+              groups="coop_adherente.group_coop_collecte_user"/>
+
+    <menuitem id="coop_menu_livraison"
+              name="Livraisons"
+              parent="coop_menu_root"
+              action="action_coop_livraison"
+              sequence="10"/>
+
+    <menuitem id="coop_menu_adherente"
+              name="Adhérentes"
+              parent="coop_menu_root"
+              action="action_coop_adherente"
+              sequence="20"/>
+
+    <menuitem id="coop_menu_config"
+              name="Configuration"
+              parent="coop_menu_root"
+              sequence="90"
+              groups="coop_adherente.group_coop_collecte_manager"/>
+
+    <menuitem id="coop_menu_bareme"
+              name="Barèmes"
+              parent="coop_menu_config"
+              action="action_coop_bareme"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="coop_export_menu_root"
+              name="Qualité &amp; Export"
+              sequence="26"
+              groups="base.group_user"/>
+
+    <menuitem id="coop_export_menu_lots"
+              name="Lots Export"
+              parent="coop_export_menu_root"
+              action="action_coop_export_lot"
+              sequence="10"/>
+
+    <menuitem id="coop_export_menu_analyses"
+              name="Analyses Laboratoire"
+              parent="coop_export_menu_root"
+              action="action_coop_analyse"
+              sequence="20"/>
+</odoo>

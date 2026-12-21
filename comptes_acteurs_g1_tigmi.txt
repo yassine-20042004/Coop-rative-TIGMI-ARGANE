@@ -1,0 +1,49 @@
+====================================================================
+COMPTES ACTEURS — COOPÉRATIVE TIGMI ARGANE (Base : g1_tigmi)
+URL Odoo : http://localhost:8069
+====================================================================
+
+Mot de passe commun des 5 acteurs : tigmi2026
+
+1. Présidente (Administratrice)
+   Nom          : Khadija EL FASSI (Présidente)
+   Login / Email: presidente@tigmi-argane.ma
+   Mot de passe : tigmi2026
+   Rôle         : Pilote la coopérative, valide les paiements aux adhérentes
+   Accès Odoo   : Administratrice (Collecte Responsable, Qualité Responsable,
+                  Fabrication, Inventaire, Ventes, Comptabilité/Facturation)
+
+2. Responsable collecte
+   Nom          : Nadia BENJELLOUN (Responsable collecte)
+   Login / Email: collecte@tigmi-argane.ma
+   Mot de passe : tigmi2026
+   Rôle         : Enregistre les livraisons et leur qualité
+   Accès Odoo   : Collecte : utilisateur
+
+3. Responsable production
+   Nom          : Salma TAZI (Responsable production)
+   Login / Email: production@tigmi-argane.ma
+   Mot de passe : tigmi2026
+   Rôle         : Lance les pressages et la mise en flacons
+   Accès Odoo   : Fabrication, Inventaire (Responsable)
+
+4. Commerciale export
+   Nom          : Houda BERRADA (Commerciale export)
+   Login / Email: export@tigmi-argane.ma
+   Mot de passe : tigmi2026
+   Rôle         : Devis, commandes, documents export
+   Accès Odoo   : Ventes (Responsable), Facturation
+
+5. Adhérente (Portail)
+   Nom          : Fatima AIT BRAHIM (Adhérente)
+   Fiche liée   : [ADH-0001] Fatima AIT BRAHIM
+   Login / Email: adherente@tigmi-argane.ma
+   Mot de passe : tigmi2026
+   Rôle         : Consulte ses livraisons et ses paiements
+   Accès Odoo   : Portail
+
+--------------------------------------------------------------------
+Comptes techniques / défaut Odoo :
+- Admin par défaut   : admin / admin
+- Master Password DB : your_master_password
+====================================================================

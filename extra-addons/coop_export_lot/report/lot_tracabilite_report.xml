@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_lot_tracabilite" model="ir.actions.report">
+        <field name="name">Fiche de traçabilité lot export</field>
+        <field name="model">stock.lot</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">coop_export_lot.report_lot_tracabilite_doc</field>
+        <field name="report_file">coop_export_lot.report_lot_tracabilite_doc</field>
+        <field name="print_report_name">'Tracabilite_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_lot"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_lot_tracabilite_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4">
+                            <div class="col-8">
+                                <h2>Fiche de Traçabilité Export — Coopérative TIGMI ARGANE</h2>
+                                <p class="text-muted">Traçabilité Bio de la collecte des noix au lot expédié</p>
+                            </div>
+                            <div class="col-4 text-end">
+                                <strong>Lot N° :</strong> <span t-field="doc.name"/><br/>
+                                <strong>Statut export :</strong> <span t-field="doc.export_state"/>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <strong>Produit :</strong> <span t-field="doc.product_id"/><br/>
+                                        <strong>Pays de destination :</strong>
+                                        <span t-if="doc.pays_destination_id" t-field="doc.pays_destination_id"/>
+                                        <span t-else="">Non défini</span><br/>
+                                        <strong>Zone UE :</strong>
+                                        <span t-if="doc.is_eu_destination">Oui (Certificat bio requis)</span>
+                                        <span t-else="">Non</span>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong>N° Certificat Bio :</strong> <span t-field="doc.certificat_bio_num"/><br/>
+                                        <strong>Date Certificat Bio :</strong> <span t-field="doc.certificat_bio_date"/><br/>
+                                        <strong>Résultat qualité :</strong> <span t-field="doc.resultat_analyse"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4>1. Analyses laboratoire</h4>
+                        <t t-if="not doc.analyse_ids">
+                            <p>Aucune analyse enregistrée pour ce lot.</p>
+                        </t>
+                        <table t-if="doc.analyse_ids" class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Date</th>
+                                    <th>Laboratoire</th>
+                                    <th class="text-end">Acidité (%)</th>
+                                    <th class="text-end">Peroxyde</th>
+                                    <th>Conformité</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.analyse_ids" t-as="ana">
+                                    <td><span t-field="ana.name"/></td>
+                                    <td><span t-field="ana.date"/></td>
+                                    <td><span t-field="ana.laboratoire"/></td>
+                                    <td class="text-end"><span t-esc="'%.3f' % ana.acidite"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % ana.indice_peroxyde"/></td>
+                                    <td>
+                                        <span t-if="ana.conforme" class="text-success">Conforme (≤ 0,8 %)</span>
+                                        <span t-else="" class="text-danger">Non conforme (&gt; 0,8 %)</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>2. Livraisons de noix d'origine</h4>
+                        <t t-if="not doc.livraison_origine_ids">
+                            <p>Aucune livraison d'origine associée à ce lot.</p>
+                        </t>
+                        <table t-if="doc.livraison_origine_ids" class="table table-sm table-bordered mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Réf. Livraison</th>
+                                    <th>Date</th>
+                                    <th>Adhérente</th>
+                                    <th>Douar</th>
+                                    <th>Qualité</th>
+                                    <th class="text-end">Poids (kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.livraison_origine_ids" t-as="liv">
+                                    <td><span t-field="liv.name"/></td>
+                                    <td><span t-field="liv.date"/></td>
+                                    <td><span t-field="liv.adherente_id"/></td>
+                                    <td><span t-field="liv.adherente_id.douar"/></td>
+                                    <td><span t-field="liv.qualite"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % liv.poids"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>3. Synthèse des adhérentes d'origine</h4>
+                        <t t-set="adh_summary" t-value="doc.get_tracabilite_adherentes_summary()"/>
+                        <table t-if="adh_summary" class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>N° Adhérente</th>
+                                    <th>Nom complet</th>
+                                    <th>CIN</th>
+                                    <th>Douar</th>
+                                    <th>Qualités</th>
+                                    <th class="text-end">Nb livraisons</th>
+                                    <th class="text-end">Poids total (kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="adh_summary" t-as="row">
+                                    <td><span t-field="row['adherente'].code"/></td>
+                                    <td><span t-field="row['adherente'].name"/></td>
+                                    <td><span t-field="row['adherente'].cin"/></td>
+                                    <td><span t-field="row['adherente'].douar"/></td>
+                                    <td><t t-esc="row['qualites_str']"/></td>
+                                    <td class="text-end"><t t-esc="row['nb_livraisons']"/></td>
+                                    <td class="text-end"><t t-esc="'%.2f' % row['poids_total']"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

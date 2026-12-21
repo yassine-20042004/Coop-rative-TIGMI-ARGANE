@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_coop_analyse_list" model="ir.ui.view">
+        <field name="name">coop.analyse.list</field>
+        <field name="model">coop.analyse</field>
+        <field name="arch" type="xml">
+            <list string="Analyses laboratoire"
+                  decoration-danger="not conforme"
+                  decoration-success="conforme">
+                <field name="name"/>
+                <field name="lot_id"/>
+                <field name="product_id"/>
+                <field name="laboratoire"/>
+                <field name="date"/>
+                <field name="acidite"/>
+                <field name="indice_peroxyde"/>
+                <field name="conforme"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_coop_analyse_form" model="ir.ui.view">
+        <field name="name">coop.analyse.form</field>
+        <field name="model">coop.analyse</field>
+        <field name="arch" type="xml">
+            <form string="Analyse laboratoire">
+                <header>
+                    <button name="action_valider"
+                            string="Valider l'analyse"
+                            type="object"
+                            class="btn-primary"
+                            groups="coop_export_lot.group_coop_qualite_manager"
+                            invisible="state != 'draft'"/>
+                    <button name="action_remettre_en_cours"
+                            string="Remettre en cours"
+                            type="object"
+                            groups="coop_export_lot.group_coop_qualite_manager"
+                            invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Lot et laboratoire">
+                            <field name="lot_id"/>
+                            <field name="product_id"/>
+                            <field name="laboratoire"/>
+                            <field name="date"/>
+                        </group>
+                        <group string="Résultats physico-chimiques">
+                            <field name="acidite"/>
+                            <field name="indice_peroxyde"/>
+                            <field name="conforme"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="remarques" placeholder="Observations du laboratoire..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_coop_analyse_search" model="ir.ui.view">
+        <field name="name">coop.analyse.search</field>
+        <field name="model">coop.analyse</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher des analyses">
+                <field name="name"/>
+                <field name="lot_id"/>
+                <field name="product_id"/>
+                <field name="laboratoire"/>
+                <filter name="conforme" string="Conformes (≤ 0,8 %)" domain="[('conforme', '=', True)]"/>
+                <filter name="non_conforme" string="Non conformes (&gt; 0,8 %)" domain="[('conforme', '=', False)]"/>
+                <separator/>
+                <filter name="state_draft" string="En cours" domain="[('state', '=', 'draft')]"/>
+                <filter name="state_done" string="Validées" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date d'analyse" date="date"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_lot" string="Lot" context="{'group_by': 'lot_id'}"/>
+                    <filter name="group_labo" string="Laboratoire" context="{'group_by': 'laboratoire'}"/>
+                    <filter name="group_conforme" string="Conformité" context="{'group_by': 'conforme'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_coop_analyse" model="ir.actions.act_window">
+        <field name="name">Analyses laboratoire</field>
+        <field name="res_model">coop.analyse</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
