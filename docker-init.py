@@ -43,6 +43,7 @@ conn.close()
 modules_ready = False
 seed_ready = False
 storefront_ready = False
+business_ready = False
 demo_seed_ready = False
 try:
     db_conn = psycopg2.connect(host=HOST, user=USER, password=PASSWORD, dbname=DB_NAME)
@@ -58,7 +59,10 @@ try:
             seed_ready = bool(row and row[0] == "1")
             cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_website'")
             row = cur.fetchone()
-            storefront_ready = bool(row and row[0] == "installed")
+            storefront_ready = bool(row and row[0] == "installed") 
+            cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_business'")
+            row = cur.fetchone()
+            business_ready = bool(row and row[0] == "installed")
             cur.execute("SELECT value FROM ir_config_parameter WHERE key = 'coop_tigmi.demo_seed_complete'")
             row = cur.fetchone()
             demo_seed_ready = bool(row and row[0] == "1")
@@ -72,6 +76,13 @@ def install_storefront():
     subprocess.run(
         ["odoo", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME,
          "-i", "tigmi_website", "--stop-after-init"],
+        check=True,
+    )
+
+def install_business():
+    subprocess.run(
+        ["odoo", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME,
+         "-i", "tigmi_business", "--stop-after-init"],
         check=True,
     )
 
@@ -97,6 +108,8 @@ def run_demo_seed():
 if modules_ready and seed_ready:
     if not storefront_ready:
         install_storefront()
+    if not business_ready:
+        install_business()
     if not demo_seed_ready:
         run_demo_seed()
     print(f"[odoo-init] Base {DB_NAME} déjà initialisée, démarrage direct d'Odoo.")
@@ -157,5 +170,6 @@ subprocess.run(
 )
 
 install_storefront()
+install_business()
 run_demo_seed()
 print(f"[odoo-init] Base {DB_NAME} prête.")
