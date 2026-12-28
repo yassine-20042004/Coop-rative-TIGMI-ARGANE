@@ -840,15 +840,96 @@ def seed_sales_and_deliveries(env, acc_info, lots_info):
     return orders
 
 
+def seed_invoices_and_payments(env, acc_info, orders):
+    """Génère et valide les factures clients (TVA 20 % local, 0 % export) et enregistre des paiements."""
+    from datetime import timedelta
+
+    company = env.company
+    today = _today_capped(env)
+    tax_20 = acc_info['tax_vat_20']
+    tax_0 = acc_info['tax_vat_0_export']
+
+    bank_journal = env['account.journal'].search([
+        ('company_id', '=', company.id),
+        ('type', '=', 'bank'),
+    ], limit=1)
+    if not bank_journal:
+        raise RuntimeError("Journal de banque introuvable.")
+
+    # Payer les 5 premières commandes locales et les 2 premières commandes export (laisser 2 locales + 1 export impayées)
+    refs_to_pay = {
+        'SEED-SO-LOC-01', 'SEED-SO-LOC-02', 'SEED-SO-LOC-03', 'SEED-SO-LOC-04', 'SEED-SO-LOC-05',
+        'SEED-SO-EXP-01', 'SEED-SO-EXP-02',
+    }
+
+    invoices_all = env['account.move']
+    for so, is_export, o_date in orders:
+        inv = so.invoice_ids.filtered(lambda m: m.move_type == 'out_invoice' and m.state != 'cancel')[:1]
+        inv_date = min(o_date + timedelta(days=2), today)
+        expected_tax = tax_0 if is_export else tax_20
+
+        if not inv:
+            inv = so._create_invoices()
+            if len(inv) > 1:
+                inv = inv[:1]
+            inv.write({'invoice_date': inv_date})
+
+        if inv.state == 'draft':
+            # S'assurer de la taxe exacte avant validation
+            for line in inv.invoice_line_ids.filtered(lambda l: l.display_type == 'product'):
+                if line.tax_ids != expected_tax:
+                    line.write({'tax_ids': [(6, 0, [expected_tax.id])]})
+            inv.action_post()
+
+        assert inv.state == 'posted', f"Facture {inv.name} non validée ({inv.state})."
+        if is_export:
+            assert inv.currency_id.name == 'EUR', f"Facture export {inv.name} pas en EUR !"
+            assert abs(inv.amount_tax) < 0.01, f"Facture export {inv.name} doit avoir TVA 0 % (trouvé {inv.amount_tax})."
+        else:
+            assert inv.currency_id.name == 'MAD', f"Facture locale {inv.name} pas en MAD !"
+            expected_tva = round(inv.amount_untaxed * 0.20, 2)
+            assert abs(inv.amount_tax - expected_tva) <= 0.05, (
+                f"Facture locale {inv.name} TVA incohérente ({inv.amount_tax} vs {expected_tva})."
+            )
+
+        if so.client_order_ref in refs_to_pay and inv.payment_state == 'not_paid':
+            pay_date = min(inv_date + timedelta(days=5), today)
+            wizard = env['account.payment.register'].with_context(
+                active_model='account.move',
+                active_ids=inv.ids,
+                dont_redirect_to_payments=True,
+            ).create({
+                'payment_date': pay_date,
+                'journal_id': bank_journal.id,
+            })
+            wizard.action_create_payments()
+
+        invoices_all |= inv
+
+    posted = env['account.move'].search([
+        ('company_id', '=', company.id),
+        ('move_type', '=', 'out_invoice'),
+        ('state', '=', 'posted'),
+    ])
+    paid_count = len(posted.filtered(lambda m: m.payment_state in ('paid', 'in_payment')))
+    export_inv = posted.filtered(lambda m: m.currency_id.name == 'EUR')
+    print(
+        f"[seed_demo] Factures OK : validées={len(posted)}, export_EUR={len(export_inv)}, "
+        f"payées/en_paiement={paid_count}, impayées={len(posted) - paid_count}"
+    )
+    return invoices_all
+
+
 def run_seed(env):
     acc_info = setup_accounting(env)
     seed_adherentes(env)
     seed_livraisons(env)
     lots_info = seed_stock_and_mos(env)
     seed_lots_and_analyses(env, lots_info)
-    seed_sales_and_deliveries(env, acc_info, lots_info)
+    orders = seed_sales_and_deliveries(env, acc_info, lots_info)
+    seed_invoices_and_payments(env, acc_info, orders)
     env.cr.commit()
-    print("SEED_DEMO_STEP7_OK")
+    print("SEED_DEMO_STEP8_OK")
 
 
 run_seed(env)
