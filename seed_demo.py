@@ -298,12 +298,260 @@ def seed_livraisons(env):
     return all_liv
 
 
+def _get_or_create_lot(env, name, product, vals=None):
+    Lot = env['stock.lot']
+    lot = Lot.search([
+        ('name', '=', name),
+        ('product_id', '=', product.id),
+        ('company_id', '=', env.company.id),
+    ], limit=1)
+    if not lot:
+        data = {
+            'name': name,
+            'product_id': product.id,
+            'company_id': env.company.id,
+        }
+        if vals:
+            data.update(vals)
+        lot = Lot.create(data)
+    return lot
+
+
+def _set_initial_stock(env, product, location, qty, lot=None):
+    """Applique un ajustement d'inventaire positif idempotent."""
+    Quant = env['stock.quant'].with_context(inventory_mode=True)
+    domain = [('product_id', '=', product.id), ('location_id', '=', location.id)]
+    if lot:
+        domain.append(('lot_id', '=', lot.id))
+    else:
+        domain.append(('lot_id', '=', False))
+    quant = Quant.search(domain, limit=1)
+    if quant and quant.quantity >= qty:
+        return quant
+    vals = {
+        'product_id': product.id,
+        'location_id': location.id,
+        'inventory_quantity': qty,
+    }
+    if lot:
+        vals['lot_id'] = lot.id
+    if quant:
+        quant.inventory_quantity = qty
+    else:
+        quant = Quant.create(vals)
+    quant.action_apply_inventory()
+    return quant
+
+
+def _get_product(env, name):
+    prod = env['product.product'].search([('name', '=', name)], limit=1)
+    if not prod:
+        raise RuntimeError(f"Produit introuvable : {name}")
+    return prod
+
+
+def _get_bom(env, code):
+    bom = env['mrp.bom'].search([('code', '=', code)], limit=1)
+    if not bom:
+        raise RuntimeError(f"Nomenclature introuvable : {code}")
+    return bom
+
+
+def _run_manufacturing_order(env, origin, bom, product, qty, target_lot, stock_loc, raw_lot_map=None):
+    """Crée, confirme, assigne les lots composants et termine un ordre de fabrication."""
+    Production = env['mrp.production']
+    mo = Production.search([('origin', '=', origin), ('company_id', '=', env.company.id)], limit=1)
+    if mo and mo.state == 'done':
+        return mo
+
+    if not mo:
+        mo = Production.create({
+            'origin': origin,
+            'product_id': product.id,
+            'product_qty': qty,
+            'product_uom_id': product.uom_id.id,
+            'bom_id': bom.id,
+            'location_src_id': stock_loc.id,
+            'location_dest_id': stock_loc.id,
+            'company_id': env.company.id,
+        })
+    if mo.state == 'draft':
+        mo.action_confirm()
+
+    mo.write({
+        'lot_producing_ids': [(6, 0, [target_lot.id])],
+        'qty_producing': qty,
+    })
+    mo.action_assign()
+
+    # Forcer les lots composants voulus pour assurer une traçabilité exacte
+    raw_lot_map = raw_lot_map or {}
+    for move in mo.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+        comp_lot = raw_lot_map.get(move.product_id.id)
+        if comp_lot:
+            move.move_line_ids.unlink()
+            env['stock.move.line'].create({
+                'move_id': move.id,
+                'product_id': move.product_id.id,
+                'product_uom_id': move.product_uom.id,
+                'location_id': move.location_id.id,
+                'location_dest_id': move.location_dest_id.id,
+                'lot_id': comp_lot.id,
+                'quantity': move.product_uom_qty,
+                'picked': True,
+            })
+            move.picked = True
+        else:
+            if move.move_line_ids:
+                for ml in move.move_line_ids:
+                    ml.picked = True
+                if sum(move.move_line_ids.mapped('quantity')) < move.product_uom_qty:
+                    move.quantity = move.product_uom_qty
+            else:
+                move.quantity = move.product_uom_qty
+            move.picked = True
+
+    res = mo.with_context(skip_backorder=True, skip_immediate=True).button_mark_done()
+    if isinstance(res, dict):
+        raise RuntimeError(f"button_mark_done a retourné une action inattendue pour {origin}: {res}")
+    if mo.state != 'done':
+        raise RuntimeError(f"L'OF {origin} n'est pas terminé (state={mo.state}).")
+    return mo
+
+
+def seed_stock_and_mos(env):
+    """Crée les stocks initiaux cohérents et exécute la chaîne d'OF (noix -> huile vrac -> flacons/amlou)."""
+    company = env.company
+    warehouse = env['stock.warehouse'].search([('company_id', '=', company.id)], limit=1)
+    stock_loc = warehouse.lot_stock_id if warehouse else env.ref('stock.stock_location_stock')
+
+    p_noix = _get_product(env, "Noix d'argan concassées (Qualité Bio)")
+    p_amandes = _get_product(env, "Amandes grillées du Souss")
+    p_miel = _get_product(env, "Miel de thym de l'Atlas")
+    p_huile_vrac = _get_product(env, "Huile d'argan bio en vrac")
+    p_flacon_100 = _get_product(env, "Flacon verre ambré 100 ml (vide)")
+    p_flacon_250 = _get_product(env, "Flacon verre ambré 250 ml (vide)")
+    p_pot_200 = _get_product(env, "Pot en verre 200 g (vide)")
+    p_etiquette = _get_product(env, "Étiquette Tigmi Argane Bio")
+    p_carton = _get_product(env, "Carton d'expédition export (12 unités)")
+    p_huile_100 = _get_product(env, "Huile d'argan cosmétique bio 100 ml")
+    p_huile_250 = _get_product(env, "Huile d'argan alimentaire bio 250 ml")
+    p_amlou = _get_product(env, "Amlou traditionnel bio (Pot 200 g)")
+
+    bom_vrac = _get_bom(env, 'BOM-PRESSAGE-VRAC')
+    bom_250 = _get_bom(env, 'BOM-FLACON-250ML')
+    bom_100 = _get_bom(env, 'BOM-FLACON-100ML')
+    bom_amlou = _get_bom(env, 'BOM-AMLOU-200G')
+
+    Livraison = env['coop.livraison']
+    liv_oct = Livraison.search([
+        ('state', 'in', ('validated', 'paid')),
+        ('date', '>=', date(2026, 10, 1)),
+        ('date', '<=', date(2026, 10, 31)),
+    ], order='date asc, id asc', limit=8)
+    liv_nov = Livraison.search([
+        ('state', 'in', ('validated', 'paid')),
+        ('date', '>=', date(2026, 11, 1)),
+        ('date', '<=', date(2026, 11, 30)),
+    ], order='date asc, id asc', limit=8)
+
+    lot_noix_oct = _get_or_create_lot(env, 'LOT-NOIX-2026-OCT', p_noix, {
+        'livraison_origine_ids': [(6, 0, liv_oct.ids)],
+    })
+    lot_noix_nov = _get_or_create_lot(env, 'LOT-NOIX-2026-NOV', p_noix, {
+        'livraison_origine_ids': [(6, 0, liv_nov.ids)],
+    })
+    lot_amandes = _get_or_create_lot(env, 'LOT-AMANDES-2026-001', p_amandes)
+    lot_miel = _get_or_create_lot(env, 'LOT-MIEL-2026-001', p_miel)
+
+    lot_vrac_1 = _get_or_create_lot(env, 'LOT-VRAC-2026-001', p_huile_vrac)
+    lot_vrac_2 = _get_or_create_lot(env, 'LOT-VRAC-2026-002', p_huile_vrac)
+
+    lot_001 = _get_or_create_lot(env, 'LOT-TIGMI-2026-001', p_huile_250)
+    lot_002 = _get_or_create_lot(env, 'LOT-TIGMI-2026-002', p_huile_100)
+    lot_003 = _get_or_create_lot(env, 'LOT-TIGMI-2026-003', p_huile_100)
+    lot_004 = _get_or_create_lot(env, 'LOT-TIGMI-2026-004', p_huile_250)
+    lot_005 = _get_or_create_lot(env, 'LOT-TIGMI-2026-005', p_amlou)
+
+    # Ajustements de stocks initiaux (une seule fois, avant les OF)
+    ICP = env['ir.config_parameter'].sudo()
+    if ICP.get_param('coop_tigmi.seed_stock_init') != '1':
+        _set_initial_stock(env, p_noix, stock_loc, 250.0, lot=lot_noix_oct)
+        _set_initial_stock(env, p_noix, stock_loc, 250.0, lot=lot_noix_nov)
+        _set_initial_stock(env, p_amandes, stock_loc, 40.0, lot=lot_amandes)
+        _set_initial_stock(env, p_miel, stock_loc, 15.0, lot=lot_miel)
+        _set_initial_stock(env, p_flacon_100, stock_loc, 400.0)
+        _set_initial_stock(env, p_flacon_250, stock_loc, 400.0)
+        _set_initial_stock(env, p_pot_200, stock_loc, 300.0)
+        _set_initial_stock(env, p_etiquette, stock_loc, 1000.0)
+        _set_initial_stock(env, p_carton, stock_loc, 100.0)
+        ICP.set_param('coop_tigmi.seed_stock_init', '1')
+
+    # Phase 1 : Pressage (noix -> huile en vrac)
+    mo_vrac_1 = _run_manufacturing_order(
+        env, 'SEED-OF-VRAC-001', bom_vrac, p_huile_vrac, 60.0, lot_vrac_1, stock_loc,
+        raw_lot_map={p_noix.id: lot_noix_oct},
+    )
+    mo_vrac_2 = _run_manufacturing_order(
+        env, 'SEED-OF-VRAC-002', bom_vrac, p_huile_vrac, 60.0, lot_vrac_2, stock_loc,
+        raw_lot_map={p_noix.id: lot_noix_nov},
+    )
+
+    # Phase 2 : Conditionnement / Produits finis (huile vrac -> flacons & amlou)
+    mo_001 = _run_manufacturing_order(
+        env, 'SEED-OF-FINI-001', bom_250, p_huile_250, 120.0, lot_001, stock_loc,
+        raw_lot_map={p_huile_vrac.id: lot_vrac_1},
+    )
+    mo_002 = _run_manufacturing_order(
+        env, 'SEED-OF-FINI-002', bom_100, p_huile_100, 80.0, lot_002, stock_loc,
+        raw_lot_map={p_huile_vrac.id: lot_vrac_1},
+    )
+    mo_003 = _run_manufacturing_order(
+        env, 'SEED-OF-FINI-003', bom_100, p_huile_100, 200.0, lot_003, stock_loc,
+        raw_lot_map={p_huile_vrac.id: lot_vrac_1},
+    )
+    mo_004 = _run_manufacturing_order(
+        env, 'SEED-OF-FINI-004', bom_250, p_huile_250, 160.0, lot_004, stock_loc,
+        raw_lot_map={p_huile_vrac.id: lot_vrac_2},
+    )
+    mo_005 = _run_manufacturing_order(
+        env, 'SEED-OF-FINI-005', bom_amlou, p_amlou, 180.0, lot_005, stock_loc,
+        raw_lot_map={
+            p_huile_vrac.id: lot_vrac_2,
+            p_amandes.id: lot_amandes,
+            p_miel.id: lot_miel,
+        },
+    )
+
+    # Vérifier aucun stock négatif dans l'emplacement principal
+    neg_quants = env['stock.quant'].search([
+        ('location_id', '=', stock_loc.id),
+        ('quantity', '<', 0),
+    ])
+    assert not neg_quants, f"Stock négatif détecté : {[(q.product_id.name, q.quantity) for q in neg_quants]}"
+
+    mos = [mo_vrac_1, mo_vrac_2, mo_001, mo_002, mo_003, mo_004, mo_005]
+    print(
+        f"[seed_demo] OF terminés OK : count={len(mos)}, "
+        f"done={sum(1 for m in mos if m.state == 'done')}, "
+        f"stocks_finis={{001:{lot_001.product_qty}, 002:{lot_002.product_qty}, "
+        f"003:{lot_003.product_qty}, 004:{lot_004.product_qty}, 005:{lot_005.product_qty}}}"
+    )
+    return {
+        'lot_vrac_1': lot_vrac_1, 'lot_vrac_2': lot_vrac_2,
+        'lot_001': lot_001, 'lot_002': lot_002, 'lot_003': lot_003,
+        'lot_004': lot_004, 'lot_005': lot_005,
+        'mos': mos,
+    }
+
+
 def run_seed(env):
     setup_accounting(env)
     seed_adherentes(env)
     seed_livraisons(env)
+    seed_stock_and_mos(env)
     env.cr.commit()
-    print("SEED_DEMO_STEP4_OK")
+    print("SEED_DEMO_STEP5_OK")
 
 
 run_seed(env)
