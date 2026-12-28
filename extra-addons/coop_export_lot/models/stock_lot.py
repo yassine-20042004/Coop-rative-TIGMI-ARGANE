@@ -112,7 +112,7 @@ class StockLot(models.Model):
         for rec in self:
             productions = MrpProduction.search([
                 '|',
-                ('lot_producing_id', '=', rec.id),
+                ('lot_producing_ids', 'in', rec.id),
                 ('move_finished_ids.move_line_ids.lot_id', '=', rec.id),
             ])
             livraisons = CoopLivraison.browse()

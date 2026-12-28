@@ -44,6 +44,7 @@ modules_ready = False
 seed_ready = False
 storefront_ready = False
 business_ready = False
+demo_seed_ready = False
 try:
     db_conn = psycopg2.connect(host=HOST, user=USER, password=PASSWORD, dbname=DB_NAME)
     with db_conn.cursor() as cur:
@@ -58,14 +59,18 @@ try:
             seed_ready = bool(row and row[0] == "1")
             cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_website'")
             row = cur.fetchone()
-            storefront_ready = bool(row and row[0] == "installed")
+            storefront_ready = bool(row and row[0] == "installed") 
             cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_business'")
             row = cur.fetchone()
             business_ready = bool(row and row[0] == "installed")
+            cur.execute("SELECT value FROM ir_config_parameter WHERE key = 'coop_tigmi.demo_seed_complete'")
+            row = cur.fetchone()
+            demo_seed_ready = bool(row and row[0] == "1")
     db_conn.close()
 except Exception:
     modules_ready = False
     seed_ready = False
+    demo_seed_ready = False
 
 def install_storefront():
     subprocess.run(
@@ -82,11 +87,31 @@ def install_business():
     )
 
 
+def run_demo_seed():
+    print(f"[odoo-init] Injection des données de démonstration métier (seed_demo.py) sur {DB_NAME}...")
+    with open("/mnt/seed_demo.py", "r", encoding="utf-8") as f:
+        demo_script = f.read()
+    subprocess.run(
+        [
+            "odoo",
+            "shell",
+            "-c", "/etc/odoo/odoo.conf",
+            "-d", DB_NAME,
+            "--no-http",
+        ],
+        input=demo_script,
+        text=True,
+        check=True,
+    )
+
+
 if modules_ready and seed_ready:
     if not storefront_ready:
         install_storefront()
     if not business_ready:
         install_business()
+    if not demo_seed_ready:
+        run_demo_seed()
     print(f"[odoo-init] Base {DB_NAME} déjà initialisée, démarrage direct d'Odoo.")
     sys.exit(0)
 
@@ -146,4 +171,5 @@ subprocess.run(
 
 install_storefront()
 install_business()
+run_demo_seed()
 print(f"[odoo-init] Base {DB_NAME} prête.")

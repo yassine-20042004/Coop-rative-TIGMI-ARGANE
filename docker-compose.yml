@@ -36,6 +36,7 @@ services:
       - ./extra-addons:/mnt/extra-addons
       - ./docker-init.py:/mnt/docker-init.py:ro
       - ./init_tigmi_clean.py:/mnt/init_tigmi_clean.py:ro
+      - ./seed_demo.py:/mnt/seed_demo.py:ro
     entrypoint: ["python3", "/mnt/docker-init.py"]
     restart: "no"
     networks:
@@ -62,6 +63,7 @@ services:
       - ./config:/etc/odoo
       - ./extra-addons:/mnt/extra-addons
       - ./init_tigmi_clean.py:/mnt/init_tigmi_clean.py:ro
+      - ./seed_demo.py:/mnt/seed_demo.py:ro
     networks:
       - odoo-network
 
