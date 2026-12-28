@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="homepage" inherit_id="website.homepage" name="Accueil TIGMI ARGANE">
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="class">oe_structure tigmi-home</attribute>
+        </xpath>
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <section class="tigmi-hero">
+                <div class="tigmi-hero-copy">
+                    <div class="tigmi-eyebrow"><span class="tigmi-line"/> COOPÉRATIVE · ESSAOUIRA</div>
+                    <h1>L’or de l’argan,<br/>de nos terres<br/>à votre table.</h1>
+                    <p>Découvrez les huiles d’argan et l’amlou de la coopérative féminine TIGMI ARGANE, au cœur du Maroc.</p>
+                    <div class="tigmi-actions">
+                        <a class="tigmi-button" href="/shop">Découvrir la boutique <span aria-hidden="true">↗</span></a>
+                        <a class="tigmi-text-link" href="#notre-cooperative">Notre coopérative <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="tigmi-hero-art">
+                    <img src="/tigmi_website/static/src/img/argan-hero.png" alt="Illustration d’une huile d’argan entourée de branches d’arganier"/>
+                    <span class="tigmi-art-caption">ARGANIER · ESSAOUIRA</span>
+                </div>
+            </section>
+            <section class="tigmi-values" aria-label="Notre savoir-faire">
+                <div><span class="tigmi-value-icon">✳</span><span><strong>Origine marocaine</strong><small>Région d’Essaouira</small></span></div>
+                <div><span class="tigmi-value-icon">❧</span><span><strong>Savoir-faire collectif</strong><small>Coopérative féminine</small></span></div>
+                <div><span class="tigmi-value-icon">◎</span><span><strong>Traçabilité des lots</strong><small>De la collecte au flacon</small></span></div>
+            </section>
+            <section class="tigmi-collection" id="collection">
+                <div class="tigmi-section-heading">
+                    <div>
+                        <div class="tigmi-eyebrow"><span class="tigmi-line"/> LA BOUTIQUE</div>
+                        <h2>Notre sélection</h2>
+                    </div>
+                    <a class="tigmi-text-link" href="/shop">Voir tous les produits <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="tigmi-cards">
+                    <t t-foreach="request.env['product.template'].sudo().search([('website_published', '=', True), ('x_tigmi_featured', '=', True)])" t-as="product">
+                        <a class="tigmi-card" t-att-href="product.website_url">
+                            <div class="tigmi-card-image">
+                                <img t-att-src="'/web/image/product.template/%s/image_1920' % product.id" t-att-alt="product.name"/>
+                            </div>
+                            <div class="tigmi-card-info">
+                                <div><span class="tigmi-card-label" t-out="product.x_tigmi_category"/><h3 t-out="product.name"/></div>
+                                <span class="tigmi-card-arrow" aria-hidden="true">↗</span>
+                            </div>
+                            <span class="tigmi-price" t-out="product.list_price" t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"/>
+                        </a>
+                    </t>
+                </div>
+            </section>
+            <section class="tigmi-story" id="notre-cooperative">
+                <div class="tigmi-story-mark" aria-hidden="true">✳</div>
+                <div>
+                    <div class="tigmi-eyebrow"><span class="tigmi-line"/> NOTRE COOPÉRATIVE</div>
+                    <h2>Des femmes, un terroir, un savoir-faire.</h2>
+                    <p>À Essaouira, nos adhérentes collectent les noix d’argan. La coopérative les transforme en huile et en spécialités locales, avec un suivi des lots de la collecte au produit fini.</p>
+                    <a class="tigmi-text-link" href="/contactus">Contacter la coopérative <span aria-hidden="true">↗</span></a>
+                </div>
+            </section>
+        </xpath>
+    </template>
+    <template id="brand" inherit_id="website.option_header_brand_logo" name="Identité TIGMI ARGANE">
+        <xpath expr="//span[@t-field='website.logo']" position="replace">
+            <img src="/tigmi_website/static/src/img/brand.svg?v=2" alt="TIGMI ARGANE" class="tigmi-brand" width="200" height="50"/>
+        </xpath>
+    </template>
+    <template id="footer" inherit_id="website.footer_custom" name="Pied de page TIGMI ARGANE">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="tigmi-footer" t-ignore="true" t-if="not no_footer">
+                <div class="tigmi-footer-inner">
+                    <div><img src="/tigmi_website/static/src/img/brand.svg" alt="TIGMI ARGANE" width="220"/>
+                        <p>Coopérative féminine d’huile d’argan<br/>Essaouira, Maroc</p>
+                    </div>
+                    <div><strong>Explorer</strong><a href="/shop">La boutique</a><a href="/#notre-cooperative">Notre coopérative</a></div>
+                    <div><strong>Contact</strong><a href="/contactus">Nous contacter</a><a href="mailto:contact@tigmi-argane.ma">contact@tigmi-argane.ma</a></div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+    <template id="header_cta" inherit_id="website.header_call_to_action" name="Contact TIGMI ARGANE">
+        <xpath expr="//a[hasclass('btn_cta')]" position="replace">
+            <a href="/contactus" class="oe_unremovable btn btn_cta tigmi-header-cta">Nous contacter</a>
+        </xpath>
+    </template>
+</odoo>

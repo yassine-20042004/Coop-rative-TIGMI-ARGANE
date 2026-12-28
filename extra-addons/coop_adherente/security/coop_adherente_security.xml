@@ -5,17 +5,22 @@
         <field name="sequence">20</field>
     </record>
 
+    <record id="privilege_coop_argane" model="res.groups.privilege">
+        <field name="name">Coopérative Argane</field>
+        <field name="category_id" ref="module_category_coop_argane"/>
+    </record>
+
     <record id="group_coop_collecte_user" model="res.groups">
         <field name="name">Collecte / Utilisateur</field>
-        <field name="category_id" ref="module_category_coop_argane"/>
+        <field name="privilege_id" ref="privilege_coop_argane"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
     <record id="group_coop_collecte_manager" model="res.groups">
         <field name="name">Collecte / Responsable</field>
-        <field name="category_id" ref="module_category_coop_argane"/>
+        <field name="privilege_id" ref="privilege_coop_argane"/>
         <field name="implied_ids" eval="[(4, ref('group_coop_collecte_user'))]"/>
-        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 
     <!-- Règles d'enregistrement Portail : l'adhérente ne voit que sa fiche et ses livraisons -->

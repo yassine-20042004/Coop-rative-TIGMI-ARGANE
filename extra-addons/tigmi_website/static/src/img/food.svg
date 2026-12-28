@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="570" viewBox="0 0 720 570">
+<defs>
+  <linearGradient id="glass" x1="0" x2="1" y1="0" y2=".08">
+    <stop stop-color="#472613"/><stop offset=".06" stop-color="#8b4218"/>
+    <stop offset=".16" stop-color="#d77d21"/><stop offset=".29" stop-color="#a64e0f"/>
+    <stop offset=".52" stop-color="#e49a31"/><stop offset=".76" stop-color="#a34c0b"/>
+    <stop offset=".91" stop-color="#70320c"/><stop offset="1" stop-color="#40200e"/>
+  </linearGradient>
+  <linearGradient id="cap"><stop stop-color="#4e321b"/><stop offset=".18" stop-color="#b88c45"/>
+    <stop offset=".42" stop-color="#ead294"/><stop offset=".75" stop-color="#9a6b2c"/><stop offset="1" stop-color="#50351b"/></linearGradient>
+  <linearGradient id="paper" x2=".95" y2=".05"><stop stop-color="#d2b884"/><stop offset=".14" stop-color="#f6e8c6"/>
+    <stop offset=".52" stop-color="#fff3d8"/><stop offset=".88" stop-color="#e8d3a4"/><stop offset="1" stop-color="#c9ac78"/></linearGradient>
+  <linearGradient id="leaf" x2=".85" y2="1"><stop stop-color="#a6a657"/><stop offset=".48" stop-color="#65713a"/>
+    <stop offset="1" stop-color="#344526"/></linearGradient>
+  <radialGradient id="fruit" cx=".32" cy=".25"><stop stop-color="#e6cd74"/><stop offset=".55" stop-color="#a3a04a"/>
+    <stop offset="1" stop-color="#66672c"/></radialGradient>
+  <linearGradient id="jar" x2="1" y2="0"><stop stop-color="#6c3015"/><stop offset=".18" stop-color="#ad632c"/>
+    <stop offset=".47" stop-color="#d78b43"/><stop offset=".83" stop-color="#94501f"/><stop offset="1" stop-color="#54260f"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+  <g id="leafshape">
+    <path d="M0 0 C-18 -19 -18 -58 2 -83 C22 -61 24 -26 0 0Z" fill="url(#leaf)" stroke="#566031" stroke-width="1"/>
+    <path d="M0 0 Q7 -41 2 -79 M4 -25 L-10 -41 M5 -38 L15 -54 M5 -49 L-8 -61 M4 -60 L12 -70"
+      fill="none" stroke="#c0b76c" stroke-opacity=".66" stroke-width="1.15"/>
+  </g>
+  <g id="fruitshape">
+    <path d="M0 -26 C17 -23 22 -5 16 14 C11 29 -8 33 -17 17 C-27 0 -18 -23 0 -26Z"
+      fill="url(#fruit)" stroke="#757337" stroke-width="1.5"/>
+    <path d="M-8 -16 Q-15 -5 -12 7" fill="none" stroke="#efe09c" stroke-width="2" opacity=".55"/>
+  </g>
+  <g id="seal" fill="none" stroke="#87652c" stroke-width="1.2">
+    <circle r="22"/><circle r="17"/>
+    <path d="M0 -12 Q-10 -2 0 12 Q10 -2 0 -12Z M0 -11 V11 M-9 -4 L0 3 9 -4"/>
+  </g>
+</defs>
+<rect width="100%" height="100%" fill="#ead3a2"/>
+    <circle cx="365" cy="259" r="192" fill="#d6b170" opacity=".54"/>
+    <g fill="none" stroke="#fff5dc" stroke-width="1.3" opacity=".48">
+    <circle cx="365" cy="259" r="152"/><circle cx="365" cy="259" r="161"/><circle cx="365" cy="259" r="170"/><circle cx="365" cy="259" r="179"/><circle cx="365" cy="259" r="188"/><circle cx="365" cy="259" r="197"/></g>
+    <path d="M0 456 Q190 422 360 454 T720 442 V570 H0Z" fill="#d6b170"/>
+    <use href="#leafshape" transform="translate(185 455) rotate(-57) scale(1.5)"/><use href="#leafshape" transform="translate(186 454) rotate(27) scale(1.18)"/><use href="#fruitshape" transform="translate(198 458) rotate(50) scale(0.85)"/>
+    <g transform="translate(273 52) scale(1.02)">
+      <ellipse cx="103" cy="458" rx="105" ry="12" fill="#57351b" opacity=".35" filter="url(#blur)"/>
+      <path d="M66 42 H134 V105 Q135 120 151 133 Q175 151 177 177 L180 419
+        Q180 444 161 449 Q100 460 39 449 Q20 444 20 419 L23 177 Q25 151 49 133
+        Q65 120 66 105Z" fill="url(#glass)" stroke="#583011" stroke-width="2.5"/>
+      <path d="M32 189 Q33 158 60 140 Q73 128 73 106 V53" fill="none" stroke="#ffd07a" stroke-width="5" opacity=".5"/>
+      <path d="M165 169 L168 417 Q169 437 152 439" fill="none" stroke="#5d280b" stroke-width="5" opacity=".55"/>
+      <path d="M23 418 Q100 431 177 418 L176 431 Q174 443 157 446 Q100 454 42 446 Q25 443 24 432Z"
+        fill="#69300d" opacity=".75"/>
+      <rect x="61" y="10" width="78" height="52" rx="7" fill="url(#cap)" stroke="#69491f" stroke-width="2"/>
+      <path d="M64 18 H136 M63 53 H138" stroke="#553c20" opacity=".65" stroke-width="2"/>
+      <path d="M67 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M71 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M75 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M79 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M83 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M87 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M91 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M95 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M99 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M103 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M107 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M111 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M115 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M119 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M123 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M127 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M131 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/><path d="M135 20 V48" stroke="#53391c" opacity=".25" stroke-width="1.2"/>
+      <path d="M23 204 Q100 211 177 204 L178 379 Q100 388 22 379Z" fill="url(#paper)" stroke="#bd9d63" stroke-width="1"/>
+      <path d="M29 213 Q100 221 171 213 M28 369 Q100 378 172 369" fill="none" stroke="#8f7137" stroke-width="1.3"/>
+      <use href="#seal" transform="translate(100 244) scale(.68)"/>
+      <g text-anchor="middle" fill="#43391e" font-family="Georgia,serif">
+        <text x="100" y="279" font-size="17" letter-spacing="1.3">TIGMI</text>
+        <text x="100" y="299" font-size="18" letter-spacing="1">ARGANE</text>
+      </g>
+      <g text-anchor="middle" fill="#715627" font-family="Arial,sans-serif">
+        <text x="100" y="321" font-size="8.5" letter-spacing="1.1">HUILE D’ARGAN</text>
+        <text x="100" y="335" font-size="7.5" letter-spacing=".9">ALIMENTAIRE</text>
+        <text x="100" y="357" font-size="7.5" letter-spacing="1.2">ESSAOUIRA · 250 ML</text>
+      </g>
+      <path d="M30 180 Q36 160 47 155" fill="none" stroke="#ffe3a0" stroke-width="3" opacity=".6"/>
+    </g><use href="#fruitshape" transform="translate(492 490) rotate(-56) scale(0.8)"/><use href="#leafshape" transform="translate(490 490) rotate(66) scale(0.75)"/><rect width="100%" height="100%" filter="url(#grain)" opacity=".055" style="mix-blend-mode:multiply;pointer-events:none"/></svg>

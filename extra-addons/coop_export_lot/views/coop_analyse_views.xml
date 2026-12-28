@@ -85,11 +85,9 @@
                 <filter name="state_done" string="Validées" domain="[('state', '=', 'done')]"/>
                 <separator/>
                 <filter name="filter_date" string="Date d'analyse" date="date"/>
-                <group expand="0" string="Regrouper par">
                     <filter name="group_lot" string="Lot" context="{'group_by': 'lot_id'}"/>
                     <filter name="group_labo" string="Laboratoire" context="{'group_by': 'laboratoire'}"/>
                     <filter name="group_conforme" string="Conformité" context="{'group_by': 'conforme'}"/>
-                </group>
             </search>
         </field>
     </record>
