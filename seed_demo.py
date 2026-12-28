@@ -545,13 +545,100 @@ def seed_stock_and_mos(env):
     }
 
 
+def seed_lots_and_analyses(env, lots_info):
+    """Complète les 5 lots finis avec traçabilité (OF -> livraisons), certificat bio et analyses labo."""
+    Analyse = env['coop.analyse']
+
+    # 1. Propager la traçabilité via action_proposer_livraisons() (utilise le correctif lot_producing_ids)
+    for vrac_lot in (lots_info['lot_vrac_1'], lots_info['lot_vrac_2']):
+        if not vrac_lot.livraison_origine_ids:
+            vrac_lot.action_proposer_livraisons()
+
+    lot_001 = lots_info['lot_001']
+    lot_002 = lots_info['lot_002']
+    lot_003 = lots_info['lot_003']
+    lot_004 = lots_info['lot_004']
+    lot_005 = lots_info['lot_005']
+
+    for lot in (lot_001, lot_002, lot_003, lot_004, lot_005):
+        lot.action_proposer_livraisons()
+
+    # 2. Configurer les certificats bio et analyses pour les lots 003, 004, 005
+    # (001 est déjà conforme/prêt, 002 doit RESTER non conforme)
+    specs = [
+        (
+            lot_003, env.ref('base.fr'), 'MA-BIO-2026-0168', date(2026, 11, 18),
+            'LOARC Casablanca', date(2026, 11, 20), 0.38, 5.4,
+            "Lot cosmétique conforme aux normes export UE.",
+        ),
+        (
+            lot_004, env.ref('base.de'), 'MA-BIO-2026-0174', date(2026, 11, 25),
+            'Laboratoire Agréé Agadir', date(2026, 11, 27), 0.52, 7.1,
+            "Lot alimentaire conforme aux normes export UE.",
+        ),
+        (
+            lot_005, env.ref('base.be'), 'MA-BIO-2026-0181', date(2026, 12, 5),
+            'LOARC Casablanca', date(2026, 12, 8), 0.41, 6.0,
+            "Lot amlou bio conforme aux normes export UE.",
+        ),
+    ]
+    for lot, country, cert_num, cert_date, labo, ana_date, acidite, peroxyde, remark in specs:
+        vals = {}
+        if not lot.pays_destination_id:
+            vals['pays_destination_id'] = country.id
+        if not lot.certificat_bio_num:
+            vals['certificat_bio_num'] = cert_num
+        if not lot.certificat_bio_date:
+            vals['certificat_bio_date'] = cert_date
+        if vals:
+            lot.write(vals)
+
+        existing_ana = Analyse.search([
+            ('lot_id', '=', lot.id),
+            ('laboratoire', '=', labo),
+            ('date', '=', ana_date),
+        ], limit=1)
+        if not existing_ana:
+            existing_ana = Analyse.create({
+                'lot_id': lot.id,
+                'laboratoire': labo,
+                'date': ana_date,
+                'acidite': acidite,
+                'indice_peroxyde': peroxyde,
+                'state': 'draft',
+                'remarques': remark,
+            })
+        if existing_ana.state != 'done':
+            existing_ana.action_valider()
+
+        if lot.export_state == 'draft':
+            lot.action_mark_ready()
+
+    # Vérifications strictes
+    finished_lots = [lot_001, lot_002, lot_003, lot_004, lot_005]
+    for lot in finished_lots:
+        assert lot.livraison_origine_ids, f"Lot {lot.name} sans livraison d'origine !"
+        assert lot.certificat_bio_num and lot.certificat_bio_date, f"Lot {lot.name} sans certificat bio !"
+        assert lot.analyse_ids, f"Lot {lot.name} sans analyse !"
+    assert lot_002.resultat_analyse == 'non_conforme', "LOT-TIGMI-2026-002 doit rester non conforme !"
+    for lot in (lot_001, lot_003, lot_004, lot_005):
+        assert lot.resultat_analyse == 'conforme', f"Lot {lot.name} devrait être conforme !"
+
+    summary = [
+        (l.name, l.resultat_analyse, l.export_state, len(l.livraison_origine_ids), len(l.adherente_origine_ids))
+        for l in finished_lots
+    ]
+    print(f"[seed_demo] Lots finis OK : {summary}")
+
+
 def run_seed(env):
     setup_accounting(env)
     seed_adherentes(env)
     seed_livraisons(env)
-    seed_stock_and_mos(env)
+    lots_info = seed_stock_and_mos(env)
+    seed_lots_and_analyses(env, lots_info)
     env.cr.commit()
-    print("SEED_DEMO_STEP5_OK")
+    print("SEED_DEMO_STEP6_OK")
 
 
 run_seed(env)
