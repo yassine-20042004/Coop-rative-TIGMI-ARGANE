@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_home_tigmi" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Mes livraisons TIGMI</t>
+                <t t-set="url" t-value="'/my/tigmi-livraisons'"/>
+                <t t-set="text">Consulter mes livraisons et paiements</t>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+    <template id="portal_livraisons" name="Mes livraisons TIGMI">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <h2>Mes livraisons</h2>
+                <t t-if="member">
+                    <p><span t-field="member.display_name"/></p>
+                    <p>À payer <strong t-field="member.total_a_payer"/> MAD ·
+                       Payé <strong t-field="member.total_paye"/> MAD</p>
+                    <table t-if="deliveries" class="table table-striped">
+                        <thead><tr>
+                            <th>Référence</th><th>Date</th><th>Qualité</th>
+                            <th>Poids (kg)</th><th>Montant (MAD)</th><th>État</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr t-foreach="deliveries" t-as="delivery">
+                                <td t-field="delivery.name"/><td t-field="delivery.date"/>
+                                <td t-field="delivery.qualite"/><td t-field="delivery.poids"/>
+                                <td t-field="delivery.montant"/><td t-field="delivery.state"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-else="">Aucune livraison validée pour le moment.</p>
+                </t>
+                <p t-else="">Aucune fiche adhérente liée à ce compte.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

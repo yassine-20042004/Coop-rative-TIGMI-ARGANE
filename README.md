@@ -117,3 +117,27 @@ docker compose exec -T db pg_dump -U odoo g1_tigmi > backup_g1_tigmi.sql
 ### Conventions Git d'équipe
 - Un commit par fonctionnalité avec un message clair (ex. `feat(coop_adherente): ajout relevé PDF mensuel`).
 - Ne pas commiter les sauvegardes `.sql` volumineuses ni les fichiers temporaires IDE.
+
+## 6. Gestion complémentaire et portail
+
+Le module `tigmi_business` est installé automatiquement après l'initialisation.
+Il charge le plan marocain si la société n'a pas encore de comptes, vérifie la
+présence de TVA à 20 % (vente et achat), crée les étiquettes Adhérente et
+Importateur et associe les contacts aux adhérentes existantes. Les clients
+étrangers sont étiquetés Importateur lors de cette installation.
+
+Le portail propose **Mes livraisons TIGMI** à l'adresse `/my/tigmi-livraisons`.
+Il affiche les livraisons validées ou payées de l'adhérente liée au compte.
+Le projet **TIGMI ARGANE — Projet ERP** contient six tâches hebdomadaires,
+avec des échéances calculées depuis la date d'installation.
+
+Pour vérifier les données et générer les deux rapports PDF depuis le shell Odoo,
+exécuter le script `scripts/verify_tigmi_business.py` dans un shell Odoo sur
+`g1_tigmi`. Il affiche les nombres de comptes, taxes, étiquettes et tâches,
+puis contrôle la génération des PDF. Il ne modifie pas les données métier.
+
+Sur une base existante, démarrer avec `docker compose up -d` pour installer
+le module s'il manque. Pour appliquer des modifications ultérieures au module,
+utiliser la commande de mise à jour Odoo avec `-u tigmi_business`. Le hook
+d'installation s'exécute uniquement à la première installation. Vérifier le
+régime fiscal applicable avant toute utilisation réelle.

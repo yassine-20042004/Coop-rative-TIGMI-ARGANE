@@ -43,6 +43,7 @@ conn.close()
 modules_ready = False
 seed_ready = False
 storefront_ready = False
+business_ready = False
 try:
     db_conn = psycopg2.connect(host=HOST, user=USER, password=PASSWORD, dbname=DB_NAME)
     with db_conn.cursor() as cur:
@@ -58,6 +59,9 @@ try:
             cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_website'")
             row = cur.fetchone()
             storefront_ready = bool(row and row[0] == "installed")
+            cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_business'")
+            row = cur.fetchone()
+            business_ready = bool(row and row[0] == "installed")
     db_conn.close()
 except Exception:
     modules_ready = False
@@ -70,10 +74,19 @@ def install_storefront():
         check=True,
     )
 
+def install_business():
+    subprocess.run(
+        ["odoo", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME,
+         "-i", "tigmi_business", "--stop-after-init"],
+        check=True,
+    )
+
 
 if modules_ready and seed_ready:
     if not storefront_ready:
         install_storefront()
+    if not business_ready:
+        install_business()
     print(f"[odoo-init] Base {DB_NAME} déjà initialisée, démarrage direct d'Odoo.")
     sys.exit(0)
 
@@ -132,4 +145,5 @@ subprocess.run(
 )
 
 install_storefront()
+install_business()
 print(f"[odoo-init] Base {DB_NAME} prête.")
