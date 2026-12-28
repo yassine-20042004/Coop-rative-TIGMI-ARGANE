@@ -96,10 +96,8 @@
                 <separator/>
                 <filter name="a_payer" string="Avec montant dû" domain="[('total_a_payer', '&gt;', 0)]"/>
                 <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
                     <filter name="group_douar" string="Douar" context="{'group_by': 'douar'}"/>
                     <filter name="group_cotisation" string="Cotisation" context="{'group_by': 'cotisation_payee'}"/>
-                </group>
             </search>
         </field>
     </record>

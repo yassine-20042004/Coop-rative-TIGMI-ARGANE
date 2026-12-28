@@ -89,12 +89,10 @@
                 <filter name="state_paid" string="Payée" domain="[('state', '=', 'paid')]"/>
                 <separator/>
                 <filter name="filter_date" string="Date / Mois de livraison" date="date"/>
-                <group expand="0" string="Regrouper par">
                     <filter name="group_adherente" string="Adhérente" context="{'group_by': 'adherente_id'}"/>
                     <filter name="group_qualite" string="Qualité" context="{'group_by': 'qualite'}"/>
                     <filter name="group_mois" string="Mois" context="{'group_by': 'date:month'}"/>
                     <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
-                </group>
             </search>
         </field>
     </record>

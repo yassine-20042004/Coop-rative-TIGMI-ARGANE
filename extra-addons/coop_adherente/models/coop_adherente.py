@@ -66,10 +66,8 @@ class CoopAdherente(models.Model):
         store=True,
     )
 
-    _sql_constraints = [
-        ('cin_uniq', 'UNIQUE(cin)', 'Une adhérente avec ce numéro de CIN existe déjà.'),
-        ('code_uniq', 'UNIQUE(code)', "Ce numéro d'adhérente existe déjà."),
-    ]
+    _cin_uniq = models.Constraint('UNIQUE(cin)', 'Une adhérente avec ce numéro de CIN existe déjà.')
+    _code_uniq = models.Constraint('UNIQUE(code)', "Ce numéro d'adhérente existe déjà.")
 
     @api.depends('code', 'name')
     def _compute_display_name(self):

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="570" viewBox="0 0 720 570">
+<defs>
+  <linearGradient id="glass" x1="0" x2="1" y1="0" y2=".08">
+    <stop stop-color="#472613"/><stop offset=".06" stop-color="#8b4218"/>
+    <stop offset=".16" stop-color="#d77d21"/><stop offset=".29" stop-color="#a64e0f"/>
+    <stop offset=".52" stop-color="#e49a31"/><stop offset=".76" stop-color="#a34c0b"/>
+    <stop offset=".91" stop-color="#70320c"/><stop offset="1" stop-color="#40200e"/>
+  </linearGradient>
+  <linearGradient id="cap"><stop stop-color="#4e321b"/><stop offset=".18" stop-color="#b88c45"/>
+    <stop offset=".42" stop-color="#ead294"/><stop offset=".75" stop-color="#9a6b2c"/><stop offset="1" stop-color="#50351b"/></linearGradient>
+  <linearGradient id="paper" x2=".95" y2=".05"><stop stop-color="#d2b884"/><stop offset=".14" stop-color="#f6e8c6"/>
+    <stop offset=".52" stop-color="#fff3d8"/><stop offset=".88" stop-color="#e8d3a4"/><stop offset="1" stop-color="#c9ac78"/></linearGradient>
+  <linearGradient id="leaf" x2=".85" y2="1"><stop stop-color="#a6a657"/><stop offset=".48" stop-color="#65713a"/>
+    <stop offset="1" stop-color="#344526"/></linearGradient>
+  <radialGradient id="fruit" cx=".32" cy=".25"><stop stop-color="#e6cd74"/><stop offset=".55" stop-color="#a3a04a"/>
+    <stop offset="1" stop-color="#66672c"/></radialGradient>
+  <linearGradient id="jar" x2="1" y2="0"><stop stop-color="#6c3015"/><stop offset=".18" stop-color="#ad632c"/>
+    <stop offset=".47" stop-color="#d78b43"/><stop offset=".83" stop-color="#94501f"/><stop offset="1" stop-color="#54260f"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="13"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+  <g id="leafshape">
+    <path d="M0 0 C-18 -19 -18 -58 2 -83 C22 -61 24 -26 0 0Z" fill="url(#leaf)" stroke="#566031" stroke-width="1"/>
+    <path d="M0 0 Q7 -41 2 -79 M4 -25 L-10 -41 M5 -38 L15 -54 M5 -49 L-8 -61 M4 -60 L12 -70"
+      fill="none" stroke="#c0b76c" stroke-opacity=".66" stroke-width="1.15"/>
+  </g>
+  <g id="fruitshape">
+    <path d="M0 -26 C17 -23 22 -5 16 14 C11 29 -8 33 -17 17 C-27 0 -18 -23 0 -26Z"
+      fill="url(#fruit)" stroke="#757337" stroke-width="1.5"/>
+    <path d="M-8 -16 Q-15 -5 -12 7" fill="none" stroke="#efe09c" stroke-width="2" opacity=".55"/>
+  </g>
+  <g id="seal" fill="none" stroke="#87652c" stroke-width="1.2">
+    <circle r="22"/><circle r="17"/>
+    <path d="M0 -12 Q-10 -2 0 12 Q10 -2 0 -12Z M0 -11 V11 M-9 -4 L0 3 9 -4"/>
+  </g>
+</defs>
+<rect width="100%" height="100%" fill="#f0d6a0"/><circle cx="360" cy="255" r="194" fill="#d5a75b" opacity=".55"/><path d="M0 450 Q200 425 360 455 T720 440 V570 H0Z" fill="#d5a75b"/><use href="#leafshape" transform="translate(175 458) rotate(-45) scale(1.3)"/><use href="#leafshape" transform="translate(180 456) rotate(30) scale(1.1)"/>
+    <g transform="translate(220 177) scale(1.5)">
+      <ellipse cx="105" cy="210" rx="108" ry="10" fill="#57351b" opacity=".35" filter="url(#blur)"/>
+      <path d="M17 38 Q15 53 13 67 L17 181 Q19 200 38 204 Q105 213 172 204 Q191 200 193 181
+        L197 67 Q195 53 193 38Z" fill="url(#jar)" stroke="#673613" stroke-width="2"/>
+      <rect x="12" y="12" width="186" height="41" rx="8" fill="url(#cap)" stroke="#6c4b24" stroke-width="2"/>
+      <path d="M17 21 H193 M17 45 H193" stroke="#63431f" opacity=".55" stroke-width="2"/>
+      <path d="M16 80 Q105 87 194 80 L192 165 Q105 174 18 165Z" fill="url(#paper)"/>
+      <g text-anchor="middle" fill="#48391e" font-family="Georgia,serif">
+        <text x="105" y="112" font-size="16" letter-spacing="1.1">TIGMI ARGANE</text>
+        <text x="105" y="138" font-size="22">Miel de thym</text>
+        <text x="105" y="153" font-size="8" font-family="Arial" letter-spacing="1">ATLAS · 250 G</text>
+      </g>
+    </g><rect width="100%" height="100%" filter="url(#grain)" opacity=".055" style="mix-blend-mode:multiply;pointer-events:none"/></svg>

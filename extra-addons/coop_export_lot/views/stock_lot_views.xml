@@ -5,7 +5,8 @@
         <field name="model">stock.lot</field>
         <field name="inherit_id" ref="stock.view_production_lot_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
                 <page string="Export" name="export">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div>
@@ -88,6 +89,7 @@
                         </field>
                     </group>
                 </page>
+                </notebook>
             </xpath>
         </field>
     </record>

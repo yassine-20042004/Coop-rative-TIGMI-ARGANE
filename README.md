@@ -8,7 +8,7 @@ Environnement Docker et modules Odoo sur mesure pour la gestion de la **Coopéra
 
 ```text
 odoo_docker/
-├── docker-compose.yml             # PostgreSQL 16 + initialisation auto (odoo-init) + Odoo
+├── docker-compose.yml             # PostgreSQL 16 + initialisation auto (odoo-init) + Odoo 19
 ├── docker-init.py                 # Script d'auto-initialisation de la base g1_tigmi
 ├── init_tigmi_clean.py            # Socle Maroc/MAD, données Argan, paramétrage et 5 acteurs
 ├── comptes_acteurs_g1_tigmi.txt   # Récapitulatif rapide des logins et mots de passe
@@ -88,7 +88,11 @@ Mot de passe commun des 5 acteurs : **`tigmi2026`** *(aussi disponible dans `com
 - **Achats** (`purchase`) : 3 fournisseurs marocains et règles min/max sur les flacons vides.
 - **Ventes** (`sale_management`) : listes de prix **Tarif Boutique (MAD)** et **Tarif Export (EUR)**, condition de paiement **Export 30 jours net**, clients importateurs et boutique.
 
-*(Les modules `website_sale`, `contacts` et `l10n_ma` restent à installer/paramétrer selon l'avancement du projet.)*
+Les modules `website_sale`, `contacts` et `l10n_ma` sont également installés automatiquement.
+La boutique TIGMI ARGANE est disponible sur la page d’accueil du site. Le module
+`tigmi_website` publie six articles de démonstration et active le prestataire de paiement
+Demo en mode test. Les prix ajoutés pour les articles de démonstration sont à vérifier
+avant toute mise en production.
 
 ---
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 60">
+  <g fill="none" stroke="#9a7137" stroke-width="1.6">
+    <circle cx="29" cy="30" r="25"/><circle cx="29" cy="30" r="21"/>
+    <path d="M29 12 Q14 24 29 44 Q44 24 29 12Z M29 13 V46 M18 25 L29 35 40 25 M21 19 L29 27 37 19"/>
+  </g>
+  <g fill="#343822" font-family="Georgia,serif">
+    <text x="64" y="29" font-size="23" letter-spacing="1.5">TIGMI ARGANE</text>
+  </g>
+  <text x="65" y="45" fill="#826439" font-family="Arial,sans-serif" font-size="9" letter-spacing="2.1">COOPÉRATIVE · ESSAOUIRA</text>
+</svg>

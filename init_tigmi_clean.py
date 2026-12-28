@@ -93,59 +93,59 @@ def get_or_create_product(name, vals):
 
 # Matières premières & semi-finis
 p_noix = get_or_create_product("Noix d'argan concassées (Qualité Bio)", {
-    'uom_id': uom_kg.id, 'uom_po_id': uom_kg.id,
+    'uom_id': uom_kg.id,
     'tracking': 'lot', 'use_expiration_date': True, 'expiration_time': 180,
     'standard_price': 48.0, 'sale_ok': False, 'purchase_ok': False,
 })
 p_amandes = get_or_create_product("Amandes grillées du Souss", {
-    'uom_id': uom_kg.id, 'uom_po_id': uom_kg.id,
+    'uom_id': uom_kg.id,
     'tracking': 'lot', 'standard_price': 85.0, 'sale_ok': False, 'purchase_ok': True,
 })
 p_miel = get_or_create_product("Miel de thym de l'Atlas", {
-    'uom_id': uom_kg.id, 'uom_po_id': uom_kg.id,
+    'uom_id': uom_kg.id,
     'tracking': 'lot', 'standard_price': 140.0, 'sale_ok': False, 'purchase_ok': True,
 })
 p_huile_vrac = get_or_create_product("Huile d'argan bio en vrac", {
-    'uom_id': uom_litre.id, 'uom_po_id': uom_litre.id,
+    'uom_id': uom_litre.id,
     'tracking': 'lot', 'use_expiration_date': True, 'expiration_time': 365,
     'standard_price': 310.0, 'sale_ok': False, 'purchase_ok': False,
 })
 
 # Emballages achetés
 p_flacon_vide_100 = get_or_create_product("Flacon verre ambré 100 ml (vide)", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'none', 'standard_price': 8.5, 'sale_ok': False, 'purchase_ok': True,
 })
 p_flacon_vide_250 = get_or_create_product("Flacon verre ambré 250 ml (vide)", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'none', 'standard_price': 12.0, 'sale_ok': False, 'purchase_ok': True,
 })
 p_pot_200 = get_or_create_product("Pot en verre 200 g (vide)", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'none', 'standard_price': 7.5, 'sale_ok': False, 'purchase_ok': True,
 })
 p_etiquette = get_or_create_product("Étiquette Tigmi Argane Bio", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'none', 'standard_price': 1.2, 'sale_ok': False, 'purchase_ok': True,
 })
 p_carton = get_or_create_product("Carton d'expédition export (12 unités)", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'none', 'standard_price': 9.0, 'sale_ok': False, 'purchase_ok': True,
 })
 
 # Produits finis vendus (les 3 produits phares du cahier des charges)
 p_huile_100 = get_or_create_product("Huile d'argan cosmétique bio 100 ml", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'lot', 'use_expiration_date': True, 'expiration_time': 730,
     'list_price': 190.0, 'standard_price': 42.0, 'sale_ok': True, 'purchase_ok': False,
 })
 p_huile_250 = get_or_create_product("Huile d'argan alimentaire bio 250 ml", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'lot', 'use_expiration_date': True, 'expiration_time': 540,
     'list_price': 260.0, 'standard_price': 92.0, 'sale_ok': True, 'purchase_ok': False,
 })
 p_amlou = get_or_create_product("Amlou traditionnel bio (Pot 200 g)", {
-    'uom_id': uom_unit.id, 'uom_po_id': uom_unit.id,
+    'uom_id': uom_unit.id,
     'tracking': 'lot', 'use_expiration_date': True, 'expiration_time': 365,
     'list_price': 130.0, 'standard_price': 48.0, 'sale_ok': True, 'purchase_ok': False,
 })
@@ -232,17 +232,25 @@ for prod, vendor, price in [
 
 Orderpoint = env['stock.warehouse.orderpoint']
 stock_loc = warehouse.lot_stock_id if warehouse else env.ref('stock.stock_location_stock')
+pack_50 = env['uom.uom'].search([
+    ('relative_uom_id', '=', uom_unit.id), ('relative_factor', '=', 50.0),
+], limit=1)
+if not pack_50:
+    pack_50 = env['uom.uom'].create({
+        'name': 'Lot de 50 unités', 'relative_uom_id': uom_unit.id, 'relative_factor': 50.0,
+    })
 for prod, min_q, max_q in [
     (p_flacon_vide_100, 100.0, 500.0),
     (p_flacon_vide_250, 100.0, 500.0),
 ]:
+    prod.product_tmpl_id.write({'uom_ids': [(4, pack_50.id)]})
     if not Orderpoint.search([('product_id', '=', prod.id), ('location_id', '=', stock_loc.id)], limit=1):
         Orderpoint.create({
             'product_id': prod.id,
             'location_id': stock_loc.id,
             'product_min_qty': min_q,
             'product_max_qty': max_q,
-            'qty_multiple': 50.0,
+            'replenishment_uom_id': pack_50.id,
         })
 
 # ---------------------------------------------------------------------------
@@ -421,7 +429,7 @@ for actor in actors:
         'login': actor['login'],
         'email': actor['login'],
         'password': 'tigmi2026',
-        'groups_id': [(6, 0, [ref(g) for g in actor['groups']])],
+        'group_ids': [(6, 0, [ref(g) for g in actor['groups']])],
         'active': True,
     }
     if fr_lang:
@@ -434,5 +442,6 @@ for actor in actors:
     if actor.get('link_adh'):
         actor['link_adh'].write({'user_id': user.id})
 
+env['ir.config_parameter'].sudo().set_param('coop_tigmi.seed_complete', '1')
 env.cr.commit()
 print('INIT_TIGMI_CLEAN_OK')

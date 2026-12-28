@@ -12,7 +12,7 @@ Fonctionnalités :
     """,
     'author': "Groupe 1 — 5DDSIT EMSI Tanger",
     'category': 'Agriculture/Cooperative',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'license': 'LGPL-3',
     'depends': ['base', 'mail', 'stock'],
     'data': [

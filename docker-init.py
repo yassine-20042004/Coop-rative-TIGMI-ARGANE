@@ -16,7 +16,10 @@ HOST = os.environ.get("HOST", "db")
 USER = os.environ.get("USER", "odoo")
 PASSWORD = os.environ.get("PASSWORD", "odoo")
 DB_NAME = os.environ.get("ODOO_DB", "g1_tigmi")
-MODULES = "stock,product_expiry,mrp,purchase,sale_management,coop_adherente,coop_export_lot"
+MODULES = (
+    "stock,product_expiry,mrp,purchase,sale_management,account,"
+    "contacts,website_sale,l10n_ma,coop_adherente,coop_export_lot"
+)
 
 conn = None
 for _ in range(30):
@@ -37,35 +40,79 @@ with conn.cursor() as cur:
         cur.execute(f'CREATE DATABASE "{DB_NAME}"')
 conn.close()
 
-already_ready = False
+modules_ready = False
+seed_ready = False
+storefront_ready = False
 try:
     db_conn = psycopg2.connect(host=HOST, user=USER, password=PASSWORD, dbname=DB_NAME)
     with db_conn.cursor() as cur:
-        cur.execute("SELECT state FROM ir_module_module WHERE name = 'coop_export_lot'")
-        row = cur.fetchone()
-        if row and row[0] == "installed":
-            already_ready = True
+        cur.execute(
+            "SELECT name FROM ir_module_module WHERE state = 'installed' AND name = ANY(%s)",
+            (MODULES.split(","),),
+        )
+        modules_ready = len(cur.fetchall()) == len(MODULES.split(","))
+        if modules_ready:
+            cur.execute("SELECT value FROM ir_config_parameter WHERE key = 'coop_tigmi.seed_complete'")
+            row = cur.fetchone()
+            seed_ready = bool(row and row[0] == "1")
+            cur.execute("SELECT state FROM ir_module_module WHERE name = 'tigmi_website'")
+            row = cur.fetchone()
+            storefront_ready = bool(row and row[0] == "installed")
     db_conn.close()
 except Exception:
-    already_ready = False
+    modules_ready = False
+    seed_ready = False
 
-if already_ready:
+def install_storefront():
+    subprocess.run(
+        ["odoo", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME,
+         "-i", "tigmi_website", "--stop-after-init"],
+        check=True,
+    )
+
+
+if modules_ready and seed_ready:
+    if not storefront_ready:
+        install_storefront()
     print(f"[odoo-init] Base {DB_NAME} déjà initialisée, démarrage direct d'Odoo.")
     sys.exit(0)
 
-print(f"[odoo-init] Installation des modules sur {DB_NAME} (sans démo US, langue fr_FR)...")
-subprocess.run(
-    [
-        "odoo",
-        "-c", "/etc/odoo/odoo.conf",
-        "-d", DB_NAME,
-        "-i", MODULES,
-        "--without-demo=all",
-        "--load-language=fr_FR",
-        "--stop-after-init",
-    ],
-    check=True,
-)
+def prepare_and_install_modules():
+    print(f"[odoo-init] Préparation de la société marocaine sur {DB_NAME}...")
+    subprocess.run(
+        ["odoo", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME,
+         "-i", "base", "--without-demo=all", "--stop-after-init"],
+        check=True,
+    )
+    subprocess.run(
+        ["odoo", "shell", "-c", "/etc/odoo/odoo.conf", "-d", DB_NAME, "--no-http"],
+        input="""
+country = env.ref('base.ma')
+mad = env['res.currency'].with_context(active_test=False).search([('name', '=', 'MAD')], limit=1)
+if mad:
+    mad.active = True
+env.company.write({'country_id': country.id, 'currency_id': mad.id})
+env.cr.commit()
+""",
+        text=True,
+        check=True,
+    )
+    print(f"[odoo-init] Installation des modules sur {DB_NAME} (sans démo US, langue fr_FR)...")
+    subprocess.run(
+        [
+            "odoo",
+            "-c", "/etc/odoo/odoo.conf",
+            "-d", DB_NAME,
+            "-i", MODULES,
+            "--without-demo=all",
+            "--load-language=fr_FR",
+            "--stop-after-init",
+        ],
+        check=True,
+    )
+
+if not modules_ready:
+    prepare_and_install_modules()
 
 print(f"[odoo-init] Injection du socle Coopérative TIGMI ARGANE (MAD, produits, acteurs)...")
 with open("/mnt/init_tigmi_clean.py", "r", encoding="utf-8") as f:
@@ -84,4 +131,5 @@ subprocess.run(
     check=True,
 )
 
+install_storefront()
 print(f"[odoo-init] Base {DB_NAME} prête.")
