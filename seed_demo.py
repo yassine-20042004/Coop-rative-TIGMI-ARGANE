@@ -928,8 +928,9 @@ def run_seed(env):
     seed_lots_and_analyses(env, lots_info)
     orders = seed_sales_and_deliveries(env, acc_info, lots_info)
     seed_invoices_and_payments(env, acc_info, orders)
+    env['ir.config_parameter'].sudo().set_param('coop_tigmi.demo_seed_complete', '1')
     env.cr.commit()
-    print("SEED_DEMO_STEP8_OK")
+    print("SEED_DEMO_COMPLETE_OK")
 
 
 run_seed(env)
