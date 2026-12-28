@@ -218,11 +218,92 @@ def seed_adherentes(env):
     return Adherente.search([], order='id asc')
 
 
+def seed_livraisons(env):
+    """Atteint 150 livraisons réalistes (oct-déc 2026, sans date future) via action_valider/action_payer."""
+    Livraison = env['coop.livraison']
+    cotisees = env['coop.adherente'].search([('cotisation_payee', '=', True)], order='id asc')
+    if not cotisees:
+        raise RuntimeError("Aucune adhérente cotisée trouvée.")
+
+    today = _today_capped(env)
+    max_dec_day = min(27, today.day) if (today.year == 2026 and today.month == 12) else 27
+
+    # 144 nouvelles livraisons + 6 existantes = 150 livraisons au total
+    # Répartition : 55 en octobre (payées), 50 en novembre (mix payées/validées), 39 en décembre (mix validées/brouillon)
+    month_specs = [
+        (10, 55, 31),
+        (11, 50, 30),
+        (12, 39, max_dec_day),
+    ]
+    qualites_cycle = ('A', 'A', 'A', 'A', 'A', 'B', 'B', 'B', 'C', 'C')  # 50% A, 30% B, 20% C
+    first_13_ids = set(cotisees[:13].ids)
+
+    idx = 0
+    created = 0
+    to_pay_oct = Livraison.browse()
+    to_pay_nov = Livraison.browse()
+
+    for month, count, last_day in month_specs:
+        for i in range(count):
+            idx += 1
+            marker = f"[SEED-LIV-{idx:03d}]"
+            if Livraison.search([('notes', 'ilike', marker)], limit=1):
+                continue
+
+            adh = cotisees[(i + month) % len(cotisees)]
+            day = 1 + ((i * 7 + month * 3) % last_day)
+            liv_date = date(2026, month, day)
+            if liv_date > today:
+                liv_date = today
+            qualite = qualites_cycle[(i * 3 + month) % len(qualites_cycle)]
+            poids = round(18.0 + ((idx * 13) % 47) + ((idx % 4) * 0.25), 2)
+
+            liv = Livraison.create({
+                'adherente_id': adh.id,
+                'date': liv_date,
+                'qualite': qualite,
+                'poids': poids,
+                'notes': f"Collecte terrain {adh.douar or 'Essaouira'} {marker}",
+            })
+            if not liv.bareme_id or liv.prix_kg <= 0:
+                raise RuntimeError(f"Barème introuvable pour {marker} (qualité {qualite}, date {liv_date}).")
+            created += 1
+
+            if month == 10:
+                liv.action_valider()
+                to_pay_oct |= liv
+            elif month == 11:
+                liv.action_valider()
+                if adh.id in first_13_ids:
+                    to_pay_nov |= liv
+            else:  # décembre
+                if i < 24:
+                    liv.action_valider()
+
+    if to_pay_oct:
+        to_pay_oct.action_payer()
+    if to_pay_nov:
+        to_pay_nov.action_payer()
+
+    all_liv = Livraison.search([])
+    states = {s: Livraison.search_count([('state', '=', s)]) for s in ('draft', 'validated', 'paid')}
+    quals = {q: Livraison.search_count([('qualite', '=', q)]) for q in ('A', 'B', 'C')}
+    dates = all_liv.mapped('date')
+    future_count = sum(1 for d in dates if d > today)
+    assert future_count == 0, f"{future_count} livraison(s) ont une date future !"
+    print(
+        f"[seed_demo] Livraisons OK : créées={created}, total={len(all_liv)}, "
+        f"états={states}, qualités={quals}, dates={min(dates)}..{max(dates)}"
+    )
+    return all_liv
+
+
 def run_seed(env):
     setup_accounting(env)
     seed_adherentes(env)
+    seed_livraisons(env)
     env.cr.commit()
-    print("SEED_DEMO_STEP3_OK")
+    print("SEED_DEMO_STEP4_OK")
 
 
 run_seed(env)
