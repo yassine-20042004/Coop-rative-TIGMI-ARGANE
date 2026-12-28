@@ -631,14 +631,224 @@ def seed_lots_and_analyses(env, lots_info):
     print(f"[seed_demo] Lots finis OK : {summary}")
 
 
+def _get_or_create_customer(env, name, vals):
+    Partner = env['res.partner']
+    p = Partner.search([('name', '=', name)], limit=1)
+    if not p:
+        p = Partner.create({'name': name, 'is_company': True, 'customer_rank': 1, **vals})
+    else:
+        p.write({k: v for k, v in vals.items() if k in ('property_product_pricelist', 'property_account_position_id', 'property_payment_term_id')})
+    return p
+
+
+def seed_sales_and_deliveries(env, acc_info, lots_info):
+    """Crée, confirme et livre 10 commandes clients (7 locales MAD TVA 20% + 3 export EUR TVA 0%)."""
+    company = env.company
+    maroc = env.ref('base.ma')
+    pl_mad = env['product.pricelist'].search([('name', '=', 'Tarif Boutique (MAD)')], limit=1)
+    pl_eur = env['product.pricelist'].search([('name', '=', 'Tarif Export (EUR)')], limit=1)
+    pt_export = env['account.payment.term'].search([('name', '=', 'Export 30 jours net')], limit=1)
+    if not pl_mad or not pl_eur:
+        raise RuntimeError("Listes de prix 'Tarif Boutique (MAD)' / 'Tarif Export (EUR)' introuvables.")
+
+    fp_export = acc_info['fp_export']
+    fp_morocco = acc_info['fp_morocco']
+    tax_20 = acc_info['tax_vat_20']
+    tax_0 = acc_info['tax_vat_0_export']
+
+    # Clients locaux et export (les 2 importateurs DE/FR et la Boutique Médina existent déjà)
+    c_boutique = _get_or_create_customer(env, 'Boutique Médina Essaouira', {
+        'city': 'Essaouira', 'country_id': maroc.id, 'email': 'boutique@tigmi-argane.ma',
+        'property_product_pricelist': pl_mad.id,
+        'property_account_position_id': fp_morocco.id if fp_morocco else False,
+    })
+    c_gueliz = _get_or_create_customer(env, 'Épicerie Fine Guéliz Marrakech', {
+        'city': 'Marrakech', 'country_id': maroc.id, 'email': 'commandes@gueliz-fine.ma',
+        'property_product_pricelist': pl_mad.id,
+        'property_account_position_id': fp_morocco.id if fp_morocco else False,
+    })
+    c_mogador = _get_or_create_customer(env, 'Riad & Spa Mogador', {
+        'city': 'Essaouira', 'country_id': maroc.id, 'email': 'spa@riad-mogador.ma',
+        'property_product_pricelist': pl_mad.id,
+        'property_account_position_id': fp_morocco.id if fp_morocco else False,
+    })
+    c_anfa = _get_or_create_customer(env, 'Comptoir Bio Anfa Casablanca', {
+        'city': 'Casablanca', 'country_id': maroc.id, 'email': 'achats@comptoir-anfa.ma',
+        'property_product_pricelist': pl_mad.id,
+        'property_account_position_id': fp_morocco.id if fp_morocco else False,
+    })
+    c_rabat = _get_or_create_customer(env, 'Maison du Terroir Rabat', {
+        'city': 'Rabat', 'country_id': maroc.id, 'email': 'contact@terroir-rabat.ma',
+        'property_product_pricelist': pl_mad.id,
+        'property_account_position_id': fp_morocco.id if fp_morocco else False,
+    })
+
+    c_bionatur = _get_or_create_customer(env, 'BioNatur GmbH (Importateur Berlin)', {
+        'city': 'Berlin', 'country_id': env.ref('base.de').id, 'email': 'import@bionatur.de',
+        'property_product_pricelist': pl_eur.id,
+        'property_payment_term_id': pt_export.id if pt_export else False,
+        'property_account_position_id': fp_export.id,
+    })
+    c_orientale = _get_or_create_customer(env, 'Maison Orientale SAS (Importateur Lyon)', {
+        'city': 'Lyon', 'country_id': env.ref('base.fr').id, 'email': 'achats@maison-orientale.fr',
+        'property_product_pricelist': pl_eur.id,
+        'property_payment_term_id': pt_export.id if pt_export else False,
+        'property_account_position_id': fp_export.id,
+    })
+    c_argania = _get_or_create_customer(env, 'Argania Organic BV (Importateur Bruxelles)', {
+        'city': 'Bruxelles', 'country_id': env.ref('base.be').id, 'email': 'orders@argania-organic.be',
+        'property_product_pricelist': pl_eur.id,
+        'property_payment_term_id': pt_export.id if pt_export else False,
+        'property_account_position_id': fp_export.id,
+    })
+
+    p_huile_100 = _get_product(env, "Huile d'argan cosmétique bio 100 ml")
+    p_huile_250 = _get_product(env, "Huile d'argan alimentaire bio 250 ml")
+    p_amlou = _get_product(env, "Amlou traditionnel bio (Pot 200 g)")
+
+    lot_001 = lots_info['lot_001']
+    lot_003 = lots_info['lot_003']
+    lot_004 = lots_info['lot_004']
+    lot_005 = lots_info['lot_005']
+
+    # (ref, partner, is_export, order_date, [(product, qty, price_unit, lot)])
+    so_specs = [
+        ('SEED-SO-LOC-01', c_boutique, False, date(2026, 11, 20), [
+            (p_huile_250, 15.0, 260.0, lot_001),
+            (p_amlou, 15.0, 130.0, lot_005),
+        ]),
+        ('SEED-SO-LOC-02', c_gueliz, False, date(2026, 11, 24), [
+            (p_huile_100, 20.0, 190.0, lot_003),
+        ]),
+        ('SEED-SO-LOC-03', c_mogador, False, date(2026, 11, 28), [
+            (p_huile_250, 15.0, 260.0, lot_004),
+            (p_amlou, 15.0, 130.0, lot_005),
+        ]),
+        ('SEED-SO-LOC-04', c_anfa, False, date(2026, 12, 2), [
+            (p_huile_250, 20.0, 260.0, lot_001),
+        ]),
+        ('SEED-SO-LOC-05', c_rabat, False, date(2026, 12, 6), [
+            (p_huile_100, 15.0, 190.0, lot_003),
+            (p_amlou, 20.0, 130.0, lot_005),
+        ]),
+        ('SEED-SO-LOC-06', c_boutique, False, date(2026, 12, 12), [
+            (p_huile_250, 20.0, 260.0, lot_004),
+        ]),
+        ('SEED-SO-LOC-07', c_gueliz, False, date(2026, 12, 16), [
+            (p_huile_100, 15.0, 190.0, lot_003),
+            (p_amlou, 15.0, 130.0, lot_005),
+        ]),
+        # 3 commandes EXPORT en EUR (lots conformes et certifiés bio uniquement)
+        ('SEED-SO-EXP-01', c_bionatur, True, date(2026, 11, 22), [
+            (p_huile_250, 60.0, 25.0, lot_001),
+            (p_huile_100, 40.0, 18.0, lot_003),
+        ]),
+        ('SEED-SO-EXP-02', c_orientale, True, date(2026, 12, 4), [
+            (p_huile_100, 60.0, 18.0, lot_003),
+            (p_huile_250, 50.0, 25.0, lot_004),
+        ]),
+        ('SEED-SO-EXP-03', c_argania, True, date(2026, 12, 14), [
+            (p_amlou, 60.0, 12.5, lot_005),
+            (p_huile_250, 40.0, 25.0, lot_004),
+        ]),
+    ]
+
+    SaleOrder = env['sale.order']
+    orders = []
+    for ref, partner, is_export, o_date, lines in so_specs:
+        expected_tax = tax_0 if is_export else tax_20
+        pl = pl_eur if is_export else pl_mad
+        fp = fp_export if is_export else fp_morocco
+
+        so = SaleOrder.search([('client_order_ref', '=', ref), ('company_id', '=', company.id)], limit=1)
+        if not so:
+            order_lines = []
+            for prod, qty, price_unit, _lot in lines:
+                order_lines.append((0, 0, {
+                    'product_id': prod.id,
+                    'product_uom_qty': qty,
+                    'price_unit': price_unit,
+                    'tax_ids': [(6, 0, [expected_tax.id])],
+                }))
+            so = SaleOrder.create({
+                'partner_id': partner.id,
+                'client_order_ref': ref,
+                'date_order': f"{o_date.isoformat()} 10:00:00",
+                'pricelist_id': pl.id,
+                'fiscal_position_id': fp.id if fp else False,
+                'payment_term_id': pt_export.id if (is_export and pt_export) else False,
+                'company_id': company.id,
+                'order_line': order_lines,
+            })
+
+        # Vérifier la cohérence des taxes
+        for line in so.order_line.filtered(lambda l: not l.display_type):
+            if line.tax_ids != expected_tax:
+                line.write({'tax_ids': [(6, 0, [expected_tax.id])]})
+
+        if so.state in ('draft', 'sent'):
+            so.action_confirm()
+
+        # Assigner les lots conformes voulus et valider les livraisons
+        lot_by_product_and_qty = {}
+        for prod, qty, _price, lot in lines:
+            lot_by_product_and_qty[(prod.id, qty)] = lot
+            assert lot.resultat_analyse == 'conforme', f"Tentative d'expédition d'un lot non conforme : {lot.name}"
+
+        for picking in so.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing' and p.state not in ('done', 'cancel')):
+            picking.action_assign()
+            for move in picking.move_ids.filtered(lambda m: m.state not in ('done', 'cancel')):
+                target_lot = lot_by_product_and_qty.get((move.product_id.id, move.product_uom_qty))
+                if not target_lot:
+                    matches = [l for (pid, _q), l in lot_by_product_and_qty.items() if pid == move.product_id.id]
+                    target_lot = matches[0] if matches else None
+                if not target_lot:
+                    raise RuntimeError(f"Lot cible introuvable pour {ref} / {move.product_id.name}")
+                move.move_line_ids.unlink()
+                env['stock.move.line'].create({
+                    'move_id': move.id,
+                    'picking_id': picking.id,
+                    'product_id': move.product_id.id,
+                    'product_uom_id': move.product_uom.id,
+                    'location_id': move.location_id.id,
+                    'location_dest_id': move.location_dest_id.id,
+                    'lot_id': target_lot.id,
+                    'quantity': move.product_uom_qty,
+                    'picked': True,
+                })
+                move.picked = True
+            res = picking.with_context(skip_backorder=True, skip_sms=True).button_validate()
+            if isinstance(res, dict):
+                raise RuntimeError(f"button_validate a retourné une action inattendue pour {picking.name}: {res}")
+            assert picking.state == 'done', f"Bon de livraison {picking.name} non validé ({picking.state})"
+
+        orders.append((so, is_export, o_date))
+
+    # Passer les lots exportés au statut 'exported'
+    for lot in (lot_001, lot_003, lot_004, lot_005):
+        if lot.export_state == 'ready':
+            lot.action_mark_exported()
+
+    all_so = SaleOrder.search([('company_id', '=', company.id)])
+    export_so = all_so.filtered(lambda s: s.currency_id.name == 'EUR')
+    done_pickings = all_so.mapped('picking_ids').filtered(lambda p: p.picking_type_code == 'outgoing' and p.state == 'done')
+    print(
+        f"[seed_demo] Commandes OK : total={len(all_so)}, confirmées={len(all_so.filtered(lambda s: s.state == 'sale'))}, "
+        f"export_EUR={len(export_so)}, BL_livrés={len(done_pickings)}, "
+        f"lots_exportés={[l.name for l in (lot_001, lot_003, lot_004, lot_005) if l.export_state == 'exported']}"
+    )
+    return orders
+
+
 def run_seed(env):
-    setup_accounting(env)
+    acc_info = setup_accounting(env)
     seed_adherentes(env)
     seed_livraisons(env)
     lots_info = seed_stock_and_mos(env)
     seed_lots_and_analyses(env, lots_info)
+    seed_sales_and_deliveries(env, acc_info, lots_info)
     env.cr.commit()
-    print("SEED_DEMO_STEP6_OK")
+    print("SEED_DEMO_STEP7_OK")
 
 
 run_seed(env)
