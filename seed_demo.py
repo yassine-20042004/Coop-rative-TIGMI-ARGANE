@@ -180,10 +180,49 @@ def setup_accounting(env):
     }
 
 
+def seed_adherentes(env):
+    """Atteint 20 adhérentes marocaines réalistes (idempotent par CIN)."""
+    Adherente = env['coop.adherente']
+    specs = [
+        ('Lalla Rachida TAZI', 'EE601201', 'Ounagha', '0666-102030', date(2023, 9, 12), True),
+        ('Malika BOUDERBALA', 'EE602202', 'Had Draa', '0667-203040', date(2023, 11, 4), True),
+        ('Souad EL IDRISSI', 'EE603203', 'Tafedna', '0668-304050', date(2024, 1, 18), True),
+        ('Naima CHERKAOUI', 'EE604204', 'Akermoud', '0669-405060', date(2024, 2, 25), True),
+        ('Habiba BENJELLOUN', 'EE605205', 'Korimate', '0670-506070', date(2024, 6, 9), True),
+        ('Zineb OUAZZANI', 'EE606206', 'Meskala', '0671-607080', date(2024, 7, 14), True),
+        ('Safia AIT MOUSSA', 'EE607207', 'Ait Daoud', '0672-708090', date(2024, 8, 21), True),
+        ('Latifa BERRADA', 'EE608208', 'Sidi Ishaq', '0673-809010', date(2024, 10, 3), True),
+        ('Hanane EL ALAMI', 'EE609209', 'Imgrade', '0674-901020', date(2025, 2, 11), True),
+        ('Samira OUCHENE', 'EE610210', 'Bizdad', '0675-112244', date(2025, 3, 27), True),
+        ('Rkia AIT LAHCEN', 'EE611211', 'Tidzi', '0676-223355', date(2025, 5, 19), True),
+        ('Halima BOUSSETTA', 'EE612212', 'Smimou', '0677-334466', date(2025, 6, 8), True),
+        ('Karima TAHIRI', 'EE613213', 'Tamanar', '0678-445577', date(2025, 9, 15), True),
+        ('Bouchra EL FASSI', 'EE614214', 'Ida Ougourd', '0679-556688', date(2026, 1, 10), True),
+        ('Najat AMZIL', 'EE615215', 'Sidi Kaouki', '0660-667799', date(2026, 3, 2), True),
+    ]
+    created = 0
+    for name, cin, douar, phone, d_adh, cot in specs:
+        if not Adherente.search([('cin', '=', cin)], limit=1):
+            Adherente.create({
+                'name': name,
+                'cin': cin,
+                'douar': douar,
+                'phone': phone,
+                'date_adhesion': d_adh,
+                'cotisation_payee': cot,
+            })
+            created += 1
+    total = Adherente.search_count([])
+    cotisees = Adherente.search_count([('cotisation_payee', '=', True)])
+    print(f"[seed_demo] Adhérentes OK : créées={created}, total={total}, cotisées={cotisees}")
+    return Adherente.search([], order='id asc')
+
+
 def run_seed(env):
     setup_accounting(env)
+    seed_adherentes(env)
     env.cr.commit()
-    print("SEED_DEMO_STEP1_OK")
+    print("SEED_DEMO_STEP3_OK")
 
 
 run_seed(env)
